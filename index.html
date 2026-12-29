@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Little Hands — trackpad &amp; keyboard games for kids</title>
+<title>Manitas — juegos de trackpad y teclado para niños</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
 <style>
 :root { --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; }
@@ -75,6 +75,11 @@ h1 {
 #home { left: 18px; display: none; }
 body.play #home { display: block; }
 #snd { right: 18px; }
+#hud #row {
+	left: 94px; width: auto; padding: 0 22px; border-radius: 32px;
+	font-size: 22px; font-weight: 800; display: none;
+}
+body.piano #hud #row { display: block; }
 #fs { right: 94px; }
 #hint {
 	position: fixed; bottom: 1.6vh; left: 50%; transform: translateX(-50%); z-index: 2;
@@ -87,42 +92,43 @@ body.play #home { display: block; }
 <canvas id="game"></canvas>
 
 <div id="menu">
-	<h1>Little Hands</h1>
-	<p class="sub">trackpad &amp; keyboard games</p>
+	<h1>Manitas</h1>
+	<p class="sub">juegos de trackpad y teclado</p>
 	<div class="panels">
 		<section class="panel">
 			<h2>🖐️ Trackpad</h2>
 			<div class="grid c4">
-				<button class="card" data-mode="stars" style="--c:#ffd166"><span class="ico">⭐</span><b>Catch the Star</b><i>move</i></button>
-				<button class="card" data-mode="bubbles" style="--c:#6fd3ff"><span class="ico">🫧</span><b>Pop Bubbles</b><i>click</i></button>
-				<button class="card" data-mode="wake" style="--c:#8fa8ff"><span class="ico">😴</span><b>Wake the Animals</b><i>double-click</i></button>
-				<button class="card" data-mode="drag" style="--c:#9dff8a"><span class="ico">🐝</span><b>Feed the Friends</b><i>drag</i></button>
-				<button class="card" data-mode="paint" style="--c:#ff7ad9"><span class="ico">🖌️</span><b>Magic Paint</b><i>draw</i></button>
-				<button class="card" data-mode="torch" style="--c:#ffe28a"><span class="ico">🔦</span><b>Flashlight</b><i>explore</i></button>
-				<button class="card" data-mode="scroll" style="--c:#b48cff"><span class="ico">🚀</span><b>Rocket to the Moon</b><i>scroll</i></button>
-				<button class="card" data-mode="pinch" style="--c:#ff6b6b"><span class="ico">🎈</span><b>Balloon Pop</b><i>pinch</i></button>
+				<button class="card" data-mode="stars" style="--c:#ffd166"><span class="ico">⭐</span><b>Atrapa la estrella</b><i>mover</i></button>
+				<button class="card" data-mode="bubbles" style="--c:#6fd3ff"><span class="ico">🫧</span><b>Revienta burbujas</b><i>clic</i></button>
+				<button class="card" data-mode="wake" style="--c:#8fa8ff"><span class="ico">😴</span><b>Despierta a los animales</b><i>doble clic</i></button>
+				<button class="card" data-mode="drag" style="--c:#9dff8a"><span class="ico">🐝</span><b>Dales de comer</b><i>arrastrar</i></button>
+				<button class="card" data-mode="paint" style="--c:#ff7ad9"><span class="ico">🖌️</span><b>Pintura mágica</b><i>dibujar</i></button>
+				<button class="card" data-mode="torch" style="--c:#ffe28a"><span class="ico">🔦</span><b>Linterna</b><i>explorar</i></button>
+				<button class="card" data-mode="scroll" style="--c:#b48cff"><span class="ico">🚀</span><b>Cohete a la luna</b><i>desplazar</i></button>
+				<button class="card" data-mode="pinch" style="--c:#ff6b6b"><span class="ico">🎈</span><b>Infla el globo</b><i>pellizcar</i></button>
 			</div>
 		</section>
 		<section class="panel">
-			<h2>⌨️ Keyboard</h2>
+			<h2>⌨️ Teclado</h2>
 			<div class="grid c3">
-				<button class="card" data-mode="letters" style="--c:#ff7ab6"><span class="ico">🔤</span><b>Big Letters</b><i>type</i></button>
-				<button class="card" data-mode="find" style="--c:#ff9f5a"><span class="ico">⌨️</span><b>Find the Key</b><i>find</i></button>
-				<button class="card" data-mode="spell" style="--c:#7ae0c3"><span class="ico">🐱</span><b>Spell a Word</b><i>spell</i></button>
-				<button class="card" data-mode="piano" style="--c:#c99bff"><span class="ico">🎹</span><b>Piano</b><i>play</i></button>
-				<button class="card" data-mode="frog" style="--c:#6be07a"><span class="ico">🐸</span><b>Frog Hop</b><i>arrows</i></button>
-				<button class="card" data-mode="jump" style="--c:#ffb86b"><span class="ico">🐰</span><b>Bunny Jump</b><i>space bar</i></button>
+				<button class="card" data-mode="letters" style="--c:#ff7ab6"><span class="ico">🔤</span><b>Letras grandes</b><i>escribir</i></button>
+				<button class="card" data-mode="find" style="--c:#ff9f5a"><span class="ico">⌨️</span><b>Busca la tecla</b><i>buscar</i></button>
+				<button class="card" data-mode="spell" style="--c:#7ae0c3"><span class="ico">🐱</span><b>Escribe la palabra</b><i>deletrear</i></button>
+				<button class="card" data-mode="piano" style="--c:#c99bff"><span class="ico">🎹</span><b>Piano</b><i>tocar</i></button>
+				<button class="card" data-mode="frog" style="--c:#6be07a"><span class="ico">🐸</span><b>Salta, ranita</b><i>flechas</i></button>
+				<button class="card" data-mode="jump" style="--c:#ffb86b"><span class="ico">🐰</span><b>Conejo saltarín</b><i>espacio</i></button>
 			</div>
 		</section>
 	</div>
 </div>
 
 <div id="hud">
-	<button id="home" title="Home">🏠</button>
-	<button id="fs" title="Full screen">⛶</button>
-	<button id="snd" title="Sound">🔊</button>
+	<button id="home" title="Inicio">🏠</button>
+	<button id="row" title="Cambiar la fila del piano"></button>
+	<button id="fs" title="Pantalla completa">⛶</button>
+	<button id="snd" title="Sonido">🔊</button>
 </div>
-<div id="hint">Click a game</div>
+<div id="hint">Haz clic en un juego</div>
 
 <canvas id="fx"></canvas>
 
@@ -300,14 +306,18 @@ let voice = null;
 
 function pickVoice() {
 	if (!('speechSynthesis' in window)) return;
-	const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
-	voice = vs.find(v => /Samantha|Karen|Moira|Tessa|Daniel/.test(v.name)) || vs[0] || null;
+	const vs = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang));
+	voice = vs.find(v => /Paulina/.test(v.name))
+		|| vs.find(v => /es[-_](MX|US|419|CR)/i.test(v.lang))
+		|| vs.find(v => /Monica|Mónica/.test(v.name))
+		|| vs[0] || null;
 }
 
 function say(txt) {
 	if (S.muted || !('speechSynthesis' in window)) return;
 	speechSynthesis.cancel();
 	const u = new SpeechSynthesisUtterance(txt);
+	u.lang = voice ? voice.lang : 'es-MX';
 	if (voice) u.voice = voice;
 	u.rate = 0.85;
 	u.pitch = 1.15;
@@ -399,7 +409,7 @@ function reward(x, y, quiet) {
 function bigWin() {
 	fanfare();
 	shower(130);
-	S.banner = { age: 0, text: pick(['Yay!', 'Super!', 'Wow!', 'Great!', 'Hooray!']) };
+	S.banner = { age: 0, text: pick(['¡Bien!', '¡Súper!', '¡Genial!', '¡Hurra!', '¡Bravo!']) };
 }
 
 /* ---------- background sky ---------- */
@@ -569,7 +579,7 @@ function dottedLine(ctx, ax, ay, bx2, by2, alpha) {
 const HOLD = 0.45;
 
 const stars = {
-	hint: 'Move the pointer into the glowing circle',
+	hint: 'Mueve la flecha dentro del círculo brillante',
 	start() {
 		this.n = 0;
 		this.place();
@@ -645,7 +655,7 @@ const stars = {
 /* ---------- game 2: pop bubbles (click) ---------- */
 
 const bubbles = {
-	hint: 'Click the bubbles to pop them',
+	hint: 'Haz clic en las burbujas para reventarlas',
 	every: 10,
 	start() {
 		this.b = [];
@@ -714,7 +724,7 @@ const PAIRS = [
 ];
 
 const drag = {
-	hint: 'Press and hold, move the friend to its food, then let go',
+	hint: 'Mantén apretado, lleva al amigo a su comida y suelta',
 	start() {
 		this.i = Math.floor(Math.random() * PAIRS.length);
 		this.setup();
@@ -806,7 +816,7 @@ const drag = {
 /* ---------- game 4: rocket to the moon (scroll) ---------- */
 
 const scroll = {
-	hint: 'Slide two fingers up on the trackpad to fly the rocket',
+	hint: 'Desliza dos dedos hacia arriba en el trackpad para volar',
 	every: 1000,
 	start() {
 		this.goal = 6000;
@@ -944,21 +954,22 @@ const scroll = {
 
 /* ---------- game 5: big letters (type) ---------- */
 
+const ABC = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
 const WORDS = {
-	A: ['🐊', 'Alligator'], B: ['🐻', 'Bear'], C: ['🐱', 'Cat'], D: ['🐶', 'Dog'],
-	E: ['🐘', 'Elephant'], F: ['🐟', 'Fish'], G: ['🦒', 'Giraffe'], H: ['🐴', 'Horse'],
-	I: ['🍦', 'Ice cream'], J: ['🧃', 'Juice'], K: ['🐨', 'Koala'], L: ['🦁', 'Lion'],
-	M: ['🐵', 'Monkey'], N: ['🥜', 'Nut'], O: ['🐙', 'Octopus'], P: ['🐧', 'Penguin'],
-	Q: ['👑', 'Queen'], R: ['🐰', 'Rabbit'], S: ['☀️', 'Sun'], T: ['🐢', 'Turtle'],
-	U: ['☂️', 'Umbrella'], V: ['🌋', 'Volcano'], W: ['🐳', 'Whale'], X: ['🎶', 'Xylophone'],
-	Y: ['🪀', 'Yo-yo'], Z: ['🦓', 'Zebra']
+	A: ['🐝', 'Abeja'], B: ['🐳', 'Ballena'], C: ['🐴', 'Caballo'], D: ['🐬', 'Delfín'],
+	E: ['🐘', 'Elefante'], F: ['🍓', 'Fresa'], G: ['🐱', 'Gato'], H: ['🍦', 'Helado'],
+	I: ['🦎', 'Iguana'], J: ['🦒', 'Jirafa'], K: ['🐨', 'Koala'], L: ['🦁', 'León'],
+	M: ['🐵', 'Mono'], N: ['☁️', 'Nube'], Ñ: ['🐃', 'Ñu'], O: ['🐻', 'Oso'], P: ['🐧', 'Pingüino'],
+	Q: ['🧀', 'Queso'], R: ['🐭', 'Ratón'], S: ['🐍', 'Serpiente'], T: ['🐢', 'Tortuga'],
+	U: ['🍇', 'Uvas'], V: ['🐮', 'Vaca'], W: ['🧇', 'Wafle'], X: ['🎶', 'Xilófono'],
+	Y: ['🪀', 'Yoyó'], Z: ['🥕', 'Zanahoria']
 };
-const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const NUMS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
 const FUN = ['🎈', '🌈', '🦄', '🎉', '🍭', '🚂', '🐠', '🌟', '🍓', '🦋', '🐞', '🍩'];
 const ARROWS = { ArrowUp: '⬆️', ArrowDown: '⬇️', ArrowLeft: '⬅️', ArrowRight: '➡️' };
 
 const letters = {
-	hint: 'Press any key on the keyboard',
+	hint: 'Presiona cualquier tecla del teclado',
 	every: 1000,
 	start() {
 		this.L = [];
@@ -980,9 +991,9 @@ const letters = {
 	key(e) {
 		if (e.repeat) return;
 		const k = e.key;
-		if (/^[a-z]$/i.test(k)) {
-			const ch = k.toUpperCase(), i = ch.charCodeAt(0) - 65, w = WORDS[ch];
-			this.push({ ch, kind: 'letter', hue: (i * 360 / 26) % 360, sub: w[0] + ' ' + w[1] });
+		if (/^[a-zñ]$/i.test(k)) {
+			const ch = k.toUpperCase(), i = ABC.indexOf(ch), w = WORDS[ch];
+			this.push({ ch, kind: 'letter', hue: (i * 360 / 27) % 360, sub: w[0] + ' ' + w[1] });
 			bell(scaleNote(i % 12), 0, 0.6, 0.2);
 			say(ch + '. ' + w[1]);
 		} else if (/^[0-9]$/.test(k)) {
@@ -1059,42 +1070,58 @@ const letters = {
 	}
 };
 
-/* ---------- game 6: find the key ---------- */
+/* ---------- keyboard map (MacBook, US layout) ---------- */
+
+const FNROW = [['esc', 1.5, 'Escape']]
+	.concat(Array.from({ length: 12 }, (_, i) => ['F' + (i + 1), 1, 'F' + (i + 1)]))
+	.concat([['', 1, 'TouchID']]);
 
 const KB = [
-	[['`', 1, 'Backquote'], ['1', 1, 'Digit1'], ['2', 1, 'Digit2'], ['3', 1, 'Digit3'], ['4', 1, 'Digit4'], ['5', 1, 'Digit5'], ['6', 1, 'Digit6'], ['7', 1, 'Digit7'], ['8', 1, 'Digit8'], ['9', 1, 'Digit9'], ['0', 1, 'Digit0'], ['-', 1, 'Minus'], ['=', 1, 'Equal'], ['delete', 1.5, 'Backspace']],
+	[['`', 1, 'Backquote'], ['1', 1, 'Digit1'], ['2', 1, 'Digit2'], ['3', 1, 'Digit3'], ['4', 1, 'Digit4'], ['5', 1, 'Digit5'], ['6', 1, 'Digit6'], ['7', 1, 'Digit7'], ['8', 1, 'Digit8'], ['9', 1, 'Digit9'], ['0', 1, 'Digit0'], ['-', 1, 'Minus'], ['=', 1, 'Equal'], ['borrar', 1.5, 'Backspace']],
 	[['tab', 1.5, 'Tab'], ['Q', 1, 'KeyQ'], ['W', 1, 'KeyW'], ['E', 1, 'KeyE'], ['R', 1, 'KeyR'], ['T', 1, 'KeyT'], ['Y', 1, 'KeyY'], ['U', 1, 'KeyU'], ['I', 1, 'KeyI'], ['O', 1, 'KeyO'], ['P', 1, 'KeyP'], ['[', 1, 'BracketLeft'], [']', 1, 'BracketRight'], ['\\', 1, 'Backslash']],
-	[['caps', 1.75, 'CapsLock'], ['A', 1, 'KeyA'], ['S', 1, 'KeyS'], ['D', 1, 'KeyD'], ['F', 1, 'KeyF'], ['G', 1, 'KeyG'], ['H', 1, 'KeyH'], ['J', 1, 'KeyJ'], ['K', 1, 'KeyK'], ['L', 1, 'KeyL'], [';', 1, 'Semicolon'], ["'", 1, 'Quote'], ['return', 1.75, 'Enter']],
-	[['shift', 2.25, 'ShiftLeft'], ['Z', 1, 'KeyZ'], ['X', 1, 'KeyX'], ['C', 1, 'KeyC'], ['V', 1, 'KeyV'], ['B', 1, 'KeyB'], ['N', 1, 'KeyN'], ['M', 1, 'KeyM'], [',', 1, 'Comma'], ['.', 1, 'Period'], ['/', 1, 'Slash'], ['shift', 2.25, 'ShiftRight']],
-	[['fn', 1, 'Fn'], ['control', 1, 'ControlLeft'], ['option', 1, 'AltLeft'], ['command', 1.25, 'MetaLeft'], ['', 5, 'Space'], ['command', 1.25, 'MetaRight'], ['option', 1, 'AltRight'], ['◀', 0.75, 'ArrowLeft'], ['▲', 0.75, 'ArrowUp'], ['▼', 0.75, 'ArrowDown'], ['▶', 0.75, 'ArrowRight']]
+	[['bloq mayús', 1.75, 'CapsLock'], ['A', 1, 'KeyA'], ['S', 1, 'KeyS'], ['D', 1, 'KeyD'], ['F', 1, 'KeyF'], ['G', 1, 'KeyG'], ['H', 1, 'KeyH'], ['J', 1, 'KeyJ'], ['K', 1, 'KeyK'], ['L', 1, 'KeyL'], [';', 1, 'Semicolon'], ["'", 1, 'Quote'], ['intro', 1.75, 'Enter']],
+	[['mayús', 2.25, 'ShiftLeft'], ['Z', 1, 'KeyZ'], ['X', 1, 'KeyX'], ['C', 1, 'KeyC'], ['V', 1, 'KeyV'], ['B', 1, 'KeyB'], ['N', 1, 'KeyN'], ['M', 1, 'KeyM'], [',', 1, 'Comma'], ['.', 1, 'Period'], ['/', 1, 'Slash'], ['mayús', 2.25, 'ShiftRight']],
+	[['fn', 1, 'Fn'], ['control', 1, 'ControlLeft'], ['opción', 1, 'AltLeft'], ['cmd', 1.25, 'MetaLeft'], ['', 5, 'Space'], ['cmd', 1.25, 'MetaRight'], ['opción', 1, 'AltRight'], ['◀', 0.75, 'ArrowLeft'], ['▲', 0.75, 'ArrowUp'], ['▼', 0.75, 'ArrowDown'], ['▶', 0.75, 'ArrowRight']]
 ];
 
-function kbLayout(sc) {
-	const kw = Math.min(W * 0.92, 1180) * (sc || 1), u = kw / 14.5, gap = u * 0.1;
-	const x0 = (W - kw) / 2, y0 = H - 5 * u - 52, keys = [];
-	KB.forEach((row, ri) => {
+/* sc: scale of the default map; o: { w, top, rh, fn } for a custom map */
+function kbLayout(sc, o) {
+	o = o || {};
+	const kw = o.w || Math.min(W * 0.92, 1180) * (sc || 1), u = kw / 14.5, gap = u * 0.1;
+	const rh = o.rh || u, rows = o.fn ? [FNROW].concat(KB) : KB;
+	const x0 = (W - kw) / 2, keys = [];
+	let y = o.top != null ? o.top : H - 5 * u - 52;
+	rows.forEach((row, ri) => {
+		const h = o.fn && ri === 0 ? rh * 0.55 : rh;
 		let x = x0;
 		row.forEach(([lab, w, code]) => {
-			keys.push({ lab, code, x: x + gap / 2, y: y0 + ri * u + gap / 2, w: w * u - gap, h: u - gap, u });
+			keys.push({ lab, code, x: x + gap / 2, y: y + gap / 2, w: w * u - gap, h: h - gap, u });
 			x += w * u;
 		});
+		y += h;
 	});
 	return keys;
 }
 
-function drawKeyboard(ctx, keys, tcode, flash, ok, age) {
+/* o: { dim: fade keys that are not lit, lit: { code: true } } */
+function drawKeyboard(ctx, keys, tcode, flash, ok, age, o) {
+	o = o || {};
 	const pulse = 0.5 + 0.5 * Math.sin(S.t * 5);
 	for (const k of keys) {
 		const isT = k.code === tcode;
 		const isF = flash && (flash.code === k.code || (/^Shift/.test(flash.code) && /^Shift/.test(k.code)));
+		const isL = o.lit && o.lit[k.code];
+		ctx.globalAlpha = o.dim && !isT && !isF && !isL ? 0.4 : 1;
 		ctx.beginPath();
-		ctx.roundRect(k.x, k.y, k.w, k.h, k.u * 0.14);
+		ctx.roundRect(k.x, k.y, k.w, k.h, Math.min(k.u, k.h) * 0.16);
 		if (isT) {
 			ctx.fillStyle = ok ? '#7dff8a' : `hsl(45,100%,${55 + pulse * 15}%)`;
 			ctx.shadowColor = ok ? '#7dff8a' : '#ffb000';
 			ctx.shadowBlur = 25 + pulse * 25;
 		} else if (isF) {
 			ctx.fillStyle = `rgba(255,90,150,${0.3 + flash.t})`;
+		} else if (isL) {
+			ctx.fillStyle = 'rgba(190,150,255,.55)';
 		} else {
 			ctx.fillStyle = 'rgba(255,255,255,.09)';
 		}
@@ -1104,13 +1131,15 @@ function drawKeyboard(ctx, keys, tcode, flash, ok, age) {
 		ctx.strokeStyle = 'rgba(255,255,255,.22)';
 		ctx.stroke();
 		const big = k.lab.length === 1;
-		ctx.font = `${big ? 800 : 600} ${k.u * (big ? 0.42 : 0.2)}px ${FONT}`;
+		const fs = big ? Math.min(k.u * 0.42, k.h * 0.62) : Math.min(k.u * 0.2, k.h * 0.42);
+		ctx.font = `${big ? 800 : 600} ${fs}px ${FONT}`;
 		ctx.fillStyle = isT ? '#3a1d00' : 'rgba(255,255,255,.85)';
 		ctx.textAlign = big ? 'center' : 'left';
 		ctx.textBaseline = big ? 'middle' : 'bottom';
 		if (big) ctx.fillText(k.lab, k.x + k.w / 2, k.y + k.h / 2 + 2);
-		else ctx.fillText(k.lab, k.x + k.u * 0.12, k.y + k.h - k.u * 0.1);
+		else ctx.fillText(k.lab, k.x + k.u * 0.12, k.y + k.h - Math.min(k.u, k.h) * 0.12);
 	}
+	ctx.globalAlpha = 1;
 	const tk = keys.find(k => k.code === tcode);
 	if (tk && !ok && age > 2.5) {
 		const ph = (S.t * 0.9) % 1, grow = ph * tk.u * 0.6;
@@ -1125,12 +1154,83 @@ function drawKeyboard(ctx, keys, tcode, flash, ok, age) {
 	}
 }
 
+/* big chevrons that flow down from (x, y0) to the bottom edge: "look at your real keyboard" */
+function downArrows(ctx, x, y0, s) {
+	const span = H - y0;
+	if (span < 60) return;
+	const bw = s * 1.6;
+	const g = ctx.createLinearGradient(0, y0, 0, H);
+	g.addColorStop(0, 'rgba(255,215,80,0)');
+	g.addColorStop(1, 'rgba(255,215,80,.35)');
+	ctx.fillStyle = g;
+	ctx.beginPath();
+	ctx.moveTo(x - bw * 0.25, y0);
+	ctx.lineTo(x + bw * 0.25, y0);
+	ctx.lineTo(x + bw * 0.6, H);
+	ctx.lineTo(x - bw * 0.6, H);
+	ctx.closePath();
+	ctx.fill();
+	ctx.save();
+	ctx.lineCap = 'round';
+	ctx.lineJoin = 'round';
+	ctx.lineWidth = s * 0.24;
+	ctx.strokeStyle = '#ffe066';
+	ctx.shadowColor = '#ffb000';
+	ctx.shadowBlur = 25;
+	for (let i = 0; i < 3; i++) {
+		const f = (S.t * 0.7 + i / 3) % 1, y = y0 + s * 0.2 + f * (span - s * 0.8);
+		ctx.globalAlpha = Math.sin(f * Math.PI);
+		ctx.beginPath();
+		ctx.moveTo(x - s * 0.7, y);
+		ctx.lineTo(x, y + s * 0.55);
+		ctx.lineTo(x + s * 0.7, y);
+		ctx.stroke();
+	}
+	ctx.restore();
+}
+
+/* curved arrow on the map: from the key that was pressed to the right key */
+function keyArrow(ctx, a, b, alpha) {
+	const ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx2 = b.x + b.w / 2, by2 = b.y + b.h / 2;
+	const mx = (ax + bx2) / 2, my = Math.min(ay, by2) - 40 - Math.abs(ax - bx2) * 0.15;
+	ctx.save();
+	ctx.globalAlpha = clamp(alpha, 0, 1);
+	ctx.strokeStyle = '#ff7ab6';
+	ctx.fillStyle = '#ff7ab6';
+	ctx.lineWidth = 7;
+	ctx.lineCap = 'round';
+	ctx.beginPath();
+	ctx.moveTo(ax, ay);
+	ctx.quadraticCurveTo(mx, my, bx2, by2 - b.h * 0.35);
+	ctx.stroke();
+	const ang = Math.atan2(by2 - b.h * 0.35 - my, bx2 - mx);
+	ctx.translate(bx2, by2 - b.h * 0.35);
+	ctx.rotate(ang);
+	ctx.beginPath();
+	ctx.moveTo(6, 0);
+	ctx.lineTo(-18, -12);
+	ctx.lineTo(-18, 12);
+	ctx.closePath();
+	ctx.fill();
+	ctx.restore();
+}
+
+/* ---------- game 6: find the key ---------- */
+
+/* On a 13" MacBook Air the keyboard is about as wide as the screen and sits
+   right below it. So a map that is 95% of the screen width puts each key on
+   screen right above the real key, and the arrows point down at it. */
 const find = {
-	hint: 'Find the glowing key and press it',
+	hint: 'Busca la tecla dorada abajo, en tu teclado, y presiónala',
 	every: 5,
 	start() {
 		this.target = null;
+		this.first = true;
 		this.next();
+	},
+	geo() {
+		const u = W * 0.95 / 14.5, rh = Math.min(u * 0.8, H * 0.074);
+		return kbLayout(0, { w: W * 0.95, top: H * 0.25, rh, fn: true });
 	},
 	next() {
 		const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -1142,20 +1242,29 @@ const find = {
 		this.age = 0;
 		this.ok = 0;
 		this.flash = null;
-		setTimeout(() => { if (S.mode === find && this.target === c) say(c); }, 250);
+		this.wrong = null;
+		const first = this.first;
+		this.first = false;
+		setTimeout(() => {
+			if (S.mode === find && this.target === c) say('Busca la ' + c + (first ? '. Mira abajo, en tu teclado.' : ''));
+		}, 250);
 	},
 	key(e) {
 		if (e.repeat || this.ok > 0) return;
 		const k = e.key && e.key.length === 1 ? e.key.toUpperCase() : '';
+		const keys = this.geo();
 		if (k === this.target || e.code === 'Key' + this.target) {
-			const kk = kbLayout().find(q => q.code === 'Key' + this.target);
+			const kk = keys.find(q => q.code === 'Key' + this.target);
 			reward(kk.x + kk.w / 2, kk.y + kk.h / 2);
-			burst(W / 2, H * 0.2, 20, 45);
-			this.ok = 1.3;
+			burst(W / 2, H * 0.12, 20, 45);
+			this.ok = 1.6;
+			this.wrong = null;
 			say(WORDS[this.target][1]);
 		} else {
 			thud();
 			this.flash = { code: e.code, t: 0.7 };
+			if (keys.some(q => q.code === e.code)) this.wrong = { code: e.code, t: 1.6 };
+			if (/^[A-ZÑ]$/.test(k)) say('Esa es la ' + k);
 		}
 	},
 	update(dt) {
@@ -1164,17 +1273,21 @@ const find = {
 			this.flash.t -= dt;
 			if (this.flash.t <= 0) this.flash = null;
 		}
+		if (this.wrong) {
+			this.wrong.t -= dt;
+			if (this.wrong.t <= 0) this.wrong = null;
+		}
 		if (this.ok > 0) {
 			this.ok -= dt;
 			if (this.ok <= 0) this.next();
 		}
 	},
 	draw(ctx) {
-		const keys = kbLayout(), tcode = 'Key' + this.target;
-		const fsL = Math.min(H * 0.24, W * 0.2);
-		const pop = this.ok > 0 ? 1 + 0.15 * Math.sin((1.3 - this.ok) * 10) : easeBack(clamp(this.age / 0.4, 0, 1));
+		const keys = this.geo(), tcode = 'Key' + this.target, tk = keys.find(k => k.code === tcode);
+		const fsL = Math.min(H * 0.14, W * 0.12), ly = H * 0.155;
+		const pop = this.ok > 0 ? 1 + 0.15 * Math.sin((1.6 - this.ok) * 10) : easeBack(clamp(this.age / 0.4, 0, 1));
 		ctx.save();
-		ctx.translate(W / 2, H * 0.21);
+		ctx.translate(W / 2, ly);
 		ctx.scale(pop, pop);
 		ctx.font = `900 ${fsL}px ${FONT}`;
 		ctx.textAlign = 'center';
@@ -1194,24 +1307,43 @@ const find = {
 		ctx.restore();
 		if (this.ok > 0) {
 			const w = WORDS[this.target];
-			ctx.font = `800 ${fsL * 0.24}px ${FONT}, ${EMOJI}`;
+			ctx.font = `800 ${fsL * 0.32}px ${FONT}, ${EMOJI}`;
 			ctx.fillStyle = '#fff';
-			ctx.textAlign = 'center';
-			ctx.fillText(w[0] + ' ' + w[1], W / 2, H * 0.21 + fsL * 0.68);
+			ctx.textAlign = 'left';
+			ctx.textBaseline = 'middle';
+			ctx.fillText(w[0] + ' ' + w[1], W / 2 + fsL * 0.55, ly);
 		}
-		drawKeyboard(ctx, keys, tcode, this.flash, this.ok > 0, this.age);
+		const spot = this.age > 0.8 && this.ok <= 0;
+		if (spot && tk) blob(ctx, tk.x + tk.w / 2, tk.y + tk.h / 2, tk.u * 2.6, 'rgba(255,210,90,.28)', 'rgba(255,210,90,0)');
+		drawKeyboard(ctx, keys, tcode, this.flash, this.ok > 0, this.age, { dim: spot });
+		if (this.wrong && tk) {
+			const wk = keys.find(k => k.code === this.wrong.code);
+			if (wk && wk !== tk) keyArrow(ctx, wk, tk, this.wrong.t);
+		}
+		if (tk && this.age > 1.3 && this.ok <= 0) {
+			const kb = keys[keys.length - 1].y + keys[keys.length - 1].h + 10;
+			downArrows(ctx, tk.x + tk.w / 2, kb, Math.min(80, (H - kb) * 0.32));
+			ctx.globalAlpha = clamp((this.age - 1.6) * 2, 0, 1);
+			ctx.font = `800 ${Math.min(30, H * 0.035)}px ${FONT}`;
+			ctx.fillStyle = '#ffe9a8';
+			ctx.textBaseline = 'middle';
+			const left = tk.x + tk.w / 2 < W / 2;
+			ctx.textAlign = left ? 'left' : 'right';
+			ctx.fillText('¡Aquí abajo, en tu teclado!', tk.x + tk.w / 2 + (left ? 90 : -90), H - (H - kb) * 0.45);
+			ctx.globalAlpha = 1;
+		}
 	}
 };
 
 /* ---------- game 7: wake the animals (double-click) ---------- */
 
 const SLEEPERS = [
-	['🐮', 'Moo!'], ['🐶', 'Woof woof!'], ['🐱', 'Meow!'], ['🦆', 'Quack quack!'], ['🐑', 'Baa!'],
-	['🐷', 'Oink oink!'], ['🦁', 'Roar!'], ['🦉', 'Hoo hoo!'], ['🐸', 'Ribbit!'], ['🐔', 'Cluck cluck!']
+	['🐮', '¡Muuu!'], ['🐶', '¡Guau guau!'], ['🐱', '¡Miau!'], ['🦆', '¡Cuac cuac!'], ['🐑', '¡Beee!'],
+	['🐷', '¡Oinc oinc!'], ['🦁', '¡Grrr!'], ['🦉', '¡Uu uu!'], ['🐸', '¡Croac!'], ['🐔', '¡Clo clo!']
 ];
 
 const wake = {
-	hint: 'Click two times fast on an animal to wake it up',
+	hint: 'Haz doble clic en un animal para despertarlo',
 	every: 6,
 	start() {
 		this.lastT = -9;
@@ -1319,7 +1451,7 @@ const wake = {
 /* ---------- game 8: magic paint (click and drag) ---------- */
 
 const paint = {
-	hint: 'Press and hold, then move to paint · space bar makes a clean page',
+	hint: 'Mantén apretado y mueve para pintar · la barra espaciadora limpia la hoja',
 	every: 1000,
 	start() {
 		this.p = layer();
@@ -1395,9 +1527,9 @@ const paint = {
 /* ---------- game 9: flashlight (explore) ---------- */
 
 const HIDDEN = [
-	['🐞', 'Ladybug'], ['🦋', 'Butterfly'], ['🐢', 'Turtle'], ['🍄', 'Mushroom'], ['🦔', 'Hedgehog'],
-	['🐿️', 'Squirrel'], ['🐌', 'Snail'], ['🌼', 'Flower'], ['🦊', 'Fox'], ['🐇', 'Bunny'],
-	['🦉', 'Owl'], ['🐛', 'Caterpillar'], ['🍓', 'Strawberry'], ['🐸', 'Frog'], ['🐝', 'Bee']
+	['🐞', 'Mariquita'], ['🦋', 'Mariposa'], ['🐢', 'Tortuga'], ['🍄', 'Hongo'], ['🦔', 'Erizo'],
+	['🐿️', 'Ardilla'], ['🐌', 'Caracol'], ['🌼', 'Flor'], ['🦊', 'Zorro'], ['🐇', 'Conejo'],
+	['🦉', 'Búho'], ['🐛', 'Oruga'], ['🍓', 'Fresa'], ['🐸', 'Rana'], ['🐝', 'Abeja']
 ];
 const DECOR = ['🌲', '🌳', '🌿', '🌾', '🍂', '🌱'];
 
@@ -1412,7 +1544,7 @@ function hole(d, x, y, r) {
 }
 
 const torch = {
-	hint: 'Move the light around to find the hidden friends',
+	hint: 'Mueve la luz para encontrar a los amigos escondidos',
 	every: 5,
 	start() {
 		this.d = layer();
@@ -1503,7 +1635,7 @@ const torch = {
 /* ---------- game 10: balloon pop (pinch) ---------- */
 
 const pinch = {
-	hint: 'Put two fingers on the trackpad and spread them apart',
+	hint: 'Pon dos dedos en el trackpad y sepáralos',
 	every: 3,
 	start() {
 		this.fresh();
@@ -1611,10 +1743,10 @@ const pinch = {
 /* ---------- game 11: spell a word (type) ---------- */
 
 const WORDLIST = [
-	['CAT', '🐱'], ['DOG', '🐶'], ['SUN', '☀️'], ['BUS', '🚌'], ['COW', '🐮'], ['PIG', '🐷'],
-	['BEE', '🐝'], ['FOX', '🦊'], ['CAR', '🚗'], ['HAT', '🎩'], ['EGG', '🥚'], ['OWL', '🦉'],
-	['ANT', '🐜'], ['BAT', '🦇'], ['HEN', '🐔'], ['MOON', '🌙'], ['FISH', '🐟'], ['DUCK', '🦆'],
-	['FROG', '🐸'], ['CAKE', '🎂'], ['BALL', '⚽'], ['STAR', '⭐'], ['TREE', '🌳'], ['BOAT', '⛵']
+	['SOL', '☀️'], ['PEZ', '🐟'], ['OSO', '🐻'], ['PAN', '🍞'], ['LUZ', '💡'], ['MAR', '🌊'],
+	['UVA', '🍇'], ['BUS', '🚌'], ['PIE', '🦶'], ['OJO', '👁️'], ['GATO', '🐱'], ['PATO', '🦆'],
+	['VACA', '🐮'], ['CASA', '🏠'], ['LUNA', '🌙'], ['PERA', '🍐'], ['FLOR', '🌸'], ['RANA', '🐸'],
+	['MONO', '🐵'], ['TREN', '🚂'], ['NUBE', '☁️'], ['ROSA', '🌹'], ['LORO', '🦜'], ['TACO', '🌮']
 ];
 const CUSTOM = (new URLSearchParams(location.search).get('words') || '')
 	.split(',')
@@ -1623,7 +1755,7 @@ const CUSTOM = (new URLSearchParams(location.search).get('words') || '')
 	.map(w => [w, '⭐']);
 
 const spell = {
-	hint: 'Type the word one letter at a time',
+	hint: 'Escribe la palabra, una letra a la vez',
 	every: 3,
 	start() {
 		this.list = CUSTOM.length ? CUSTOM : shuffle(WORDLIST);
@@ -1740,34 +1872,71 @@ const spell = {
 
 /* ---------- game 12: piano (keys A to ') ---------- */
 
-const PW = [
-	['A', 'KeyA', 60], ['S', 'KeyS', 62], ['D', 'KeyD', 64], ['F', 'KeyF', 65], ['G', 'KeyG', 67], ['H', 'KeyH', 69],
-	['J', 'KeyJ', 71], ['K', 'KeyK', 72], ['L', 'KeyL', 74], [';', 'Semicolon', 76], ["'", 'Quote', 77]
-];
-const PB = [
-	['W', 'KeyW', 61, 1], ['E', 'KeyE', 63, 2], ['T', 'KeyT', 66, 4], ['Y', 'KeyY', 68, 5],
-	['U', 'KeyU', 70, 6], ['O', 'KeyO', 73, 8], ['P', 'KeyP', 75, 9]
-];
-const SONG = ['KeyA', 'KeyA', 'KeyG', 'KeyG', 'KeyH', 'KeyH', 'KeyG', 'KeyF', 'KeyF', 'KeyD', 'KeyD', 'KeyS', 'KeyS', 'KeyA'];
+/* white keys: [label, code, midi]; black keys: [label, code, midi, position between white keys] */
+const PROWS = {
+	mid: {
+		w: [['A', 'KeyA', 60], ['S', 'KeyS', 62], ['D', 'KeyD', 64], ['F', 'KeyF', 65], ['G', 'KeyG', 67], ['H', 'KeyH', 69],
+			['J', 'KeyJ', 71], ['K', 'KeyK', 72], ['L', 'KeyL', 74], [';', 'Semicolon', 76], ["'", 'Quote', 77]],
+		b: [['W', 'KeyW', 61, 1], ['E', 'KeyE', 63, 2], ['T', 'KeyT', 66, 4], ['Y', 'KeyY', 68, 5],
+			['U', 'KeyU', 70, 6], ['O', 'KeyO', 73, 8], ['P', 'KeyP', 75, 9]],
+		other: '⬇️ Z X C'
+	},
+	low: {
+		w: [['Z', 'KeyZ', 60], ['X', 'KeyX', 62], ['C', 'KeyC', 64], ['V', 'KeyV', 65], ['B', 'KeyB', 67],
+			['N', 'KeyN', 69], ['M', 'KeyM', 71], [',', 'Comma', 72], ['.', 'Period', 74], ['/', 'Slash', 76]],
+		b: [['S', 'KeyS', 61, 1], ['D', 'KeyD', 63, 2], ['G', 'KeyG', 66, 4], ['H', 'KeyH', 68, 5],
+			['J', 'KeyJ', 70, 6], ['L', 'KeyL', 73, 8], [';', 'Semicolon', 75, 9]],
+		other: '⬆️ A S D'
+	}
+};
+/* "Estrellita, ¿dónde estás?" */
+const SONG = [60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60];
 
 const piano = {
-	hint: 'Press A S D F G H J K L to play · press the gold key to play a song',
+	hint: 'Toca las teclas para hacer música · sigue la tecla dorada para tocar «Estrellita»',
 	every: 1000,
+	row: (() => {
+		try {
+			return localStorage.getItem('lh-piano-row') === 'low' ? 'low' : 'mid';
+		} catch (err) {
+			return 'mid';
+		}
+	})(),
 	start() {
 		this.on = {};
 		this.N = [];
 		this.si = 0;
+		this.label();
+	},
+	R() {
+		return PROWS[this.row];
+	},
+	label() {
+		$('#row').textContent = this.R().other;
+	},
+	toggle() {
+		this.row = this.row === 'mid' ? 'low' : 'mid';
+		try {
+			localStorage.setItem('lh-piano-row', this.row);
+		} catch (err) {}
+		this.on = {};
+		this.label();
+		chime();
 	},
 	geo() {
-		const n = PW.length, kw = Math.min(W * 0.88 / n, 118), kh = Math.min(kw * 3.3, H * 0.48);
-		return { kw, kh, x0: W / 2 - n * kw / 2, y0: H * 0.4, bw: kw * 0.62, bh: kh * 0.6 };
+		const n = this.R().w.length, kw = Math.min(W * 0.88 / n, 124), kh = Math.min(kw * 3.2, H * 0.46);
+		return { kw, kh, x0: W / 2 - n * kw / 2, y0: H * 0.42, bw: kw * 0.62, bh: kh * 0.6 };
 	},
 	rect(code) {
-		const g = this.geo(), wi = PW.findIndex(k => k[1] === code);
-		if (wi >= 0) return { x: g.x0 + wi * g.kw, y: g.y0, w: g.kw, h: g.kh, m: PW[wi][2] };
-		const b = PB.find(k => k[1] === code);
+		const g = this.geo(), R = this.R(), wi = R.w.findIndex(k => k[1] === code);
+		if (wi >= 0) return { x: g.x0 + wi * g.kw, y: g.y0, w: g.kw, h: g.kh, m: R.w[wi][2] };
+		const b = R.b.find(k => k[1] === code);
 		if (b) return { x: g.x0 + b[3] * g.kw - g.bw / 2, y: g.y0, w: g.bw, h: g.bh, m: b[2] };
 		return null;
+	},
+	want() {
+		const k = this.R().w.find(q => q[2] === SONG[this.si]);
+		return k ? k[1] : '';
 	},
 	play(code) {
 		const r = this.rect(code);
@@ -1775,7 +1944,7 @@ const piano = {
 		pianoTone(r.m);
 		this.on[code] = 0.3;
 		this.N.push({ x: r.x + r.w / 2, y: r.y - 20, hue: (r.m - 60) * 30 % 360, e: pick(['♪', '♫']), t: 0, dx: rnd(-40, 40) });
-		if (code === SONG[this.si]) {
+		if (r.m === SONG[this.si]) {
 			this.si++;
 			if (this.si >= SONG.length) {
 				this.si = 0;
@@ -1789,11 +1958,12 @@ const piano = {
 		if (!e.repeat) this.play(e.code);
 	},
 	down(x, y) {
+		const R = this.R();
 		const hit = code => {
 			const r = this.rect(code);
 			return x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
 		};
-		const b = PB.find(k => hit(k[1])) || PW.find(k => hit(k[1]));
+		const b = R.b.find(k => hit(k[1])) || R.w.find(k => hit(k[1]));
 		if (b) this.play(b[1]);
 	},
 	update(dt) {
@@ -1802,19 +1972,25 @@ const piano = {
 		this.N = this.N.filter(n => n.t < 2);
 	},
 	draw(ctx) {
-		const g = this.geo(), want = SONG[this.si], pulse = 0.5 + 0.5 * Math.sin(S.t * 5);
+		const g = this.geo(), R = this.R(), want = this.want(), pulse = 0.5 + 0.5 * Math.sin(S.t * 5);
+		/* small map of the real keyboard: the piano row is lit, the next song key is gold */
+		const u = W * 0.95 / 14.5, lit = {};
+		R.w.concat(R.b).forEach(k => { lit[k[1]] = true; });
+		const mk = kbLayout(0, { w: W * 0.95, top: 92, rh: Math.min(u * 0.34, H * 0.034) });
+		const pressed = Object.keys(this.on).find(c => this.on[c] > 0);
+		drawKeyboard(ctx, mk, want, pressed ? { code: pressed, t: this.on[pressed] } : null, false, 0, { dim: true, lit });
 		ctx.fillStyle = '#1a1030';
 		ctx.beginPath();
-		ctx.roundRect(g.x0 - 24, g.y0 - 40, PW.length * g.kw + 48, g.kh + 64, 26);
+		ctx.roundRect(g.x0 - 24, g.y0 - 40, R.w.length * g.kw + 48, g.kh + 64, 26);
 		ctx.fill();
 		ctx.strokeStyle = 'rgba(255,255,255,.12)';
 		ctx.lineWidth = 2;
 		ctx.stroke();
 		ctx.fillStyle = '#c0304a';
-		ctx.fillRect(g.x0, g.y0 - 8, PW.length * g.kw, 8);
+		ctx.fillRect(g.x0, g.y0 - 8, R.w.length * g.kw, 8);
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
-		PW.forEach((k, i) => {
+		R.w.forEach((k, i) => {
 			const r = this.rect(k[1]), on = this.on[k[1]] > 0, hue = i * 33 % 360, isW = k[1] === want;
 			const dy = on ? 4 : 0;
 			ctx.beginPath();
@@ -1834,7 +2010,7 @@ const piano = {
 			ctx.fillStyle = '#2a1a40';
 			ctx.fillText(k[0], r.x + r.w / 2, r.y + r.h - 60);
 		});
-		PB.forEach(k => {
+		R.b.forEach(k => {
 			const r = this.rect(k[1]), on = this.on[k[1]] > 0;
 			ctx.beginPath();
 			ctx.roundRect(r.x, r.y, r.w, r.h, [0, 0, 8, 8]);
@@ -1847,7 +2023,7 @@ const piano = {
 			ctx.fillStyle = 'rgba(255,255,255,.8)';
 			ctx.fillText(k[0], r.x + r.w / 2, r.y + r.h - 22);
 		});
-		const n = SONG.length, dg = 28, sx0 = W / 2 - (n - 1) * dg / 2, sy = g.y0 - 85;
+		const n = SONG.length, dg = 28, sx0 = W / 2 - (n - 1) * dg / 2, sy = g.y0 - 70;
 		for (let i = 0; i < n; i++) {
 			ctx.beginPath();
 			ctx.arc(sx0 + i * dg, sy, i === this.si ? 9 + pulse * 3 : 8, 0, TAU);
@@ -1858,6 +2034,8 @@ const piano = {
 			ctx.globalAlpha = clamp(2 - nn.t, 0, 1);
 			ctx.fillStyle = `hsl(${nn.hue},100%,70%)`;
 			ctx.font = `800 ${44 + nn.t * 12}px ${FONT}`;
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
 			ctx.fillText(nn.e, nn.x + nn.dx * nn.t + Math.sin(nn.t * 5) * 10, nn.y - nn.t * 130);
 		}
 		ctx.globalAlpha = 1;
@@ -1869,7 +2047,7 @@ const piano = {
 const ARROWKEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 
 const frog = {
-	hint: 'Use the arrow keys to hop the frog to the fly',
+	hint: 'Usa las flechas para llevar la rana a la mosca',
 	every: 5,
 	cols: 7,
 	rows: 5,
@@ -2022,7 +2200,7 @@ function hills(ctx, off, base, h, col, f) {
 }
 
 const jump = {
-	hint: 'Press the space bar to jump over the logs',
+	hint: 'Presiona la barra espaciadora para saltar los troncos',
 	every: 5,
 	start() {
 		this.wx = 0;
@@ -2181,7 +2359,7 @@ const jump = {
 		ctx.fillStyle = near || this.press > 0 || this.nudge > 0 ? '#3a1d00' : '#fff';
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
-		ctx.fillText('space', W / 2, ky + sh / 2 + 1);
+		ctx.fillText('espacio', W / 2, ky + sh / 2 + 1);
 	}
 };
 
@@ -2197,6 +2375,7 @@ function open(name) {
 	S.banner = null;
 	S.mode.start();
 	document.body.classList.add('play');
+	document.body.classList.toggle('piano', name === 'piano');
 	$('#hint').textContent = S.mode.hint;
 	chime();
 }
@@ -2206,8 +2385,8 @@ function home() {
 	S.banner = null;
 	humStop();
 	if ('speechSynthesis' in window) speechSynthesis.cancel();
-	document.body.classList.remove('play');
-	$('#hint').textContent = 'Click a game';
+	document.body.classList.remove('play', 'piano');
+	$('#hint').textContent = 'Haz clic en un juego';
 }
 
 document.querySelectorAll('.card').forEach((c, i) => {
@@ -2219,6 +2398,7 @@ document.querySelectorAll('.card').forEach((c, i) => {
 });
 
 $('#home').addEventListener('click', home);
+$('#row').addEventListener('click', () => piano.toggle());
 
 $('#snd').addEventListener('click', () => {
 	S.muted = !S.muted;

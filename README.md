@@ -1,17 +1,38 @@
 # Little Hands
 
-Six small games that teach young children to use the trackpad and the keyboard of a MacBook. One `index.html` file. No dependencies. No build step. All sound is made with Web Audio. Letters are spoken with the voices that are on the Mac.
+Fourteen small games that teach young children to use the trackpad and the keyboard of a MacBook. One `index.html` file. No dependencies. No build step. All sound is made with Web Audio. Words are spoken with the voices that are on the Mac.
 
-| # | Game | Skill |
-|---|------|-------|
-| 1 | Catch the Star | Move the pointer into a glowing circle and keep it there. The circle gets smaller after each star. |
-| 2 | Pop Bubbles | Click the bubbles. |
-| 3 | Feed the Friends | Press and hold, drag the animal to its food, then release. |
-| 4 | Rocket to the Moon | Slide two fingers up to scroll. The rocket flies to the moon. |
-| 5 | Big Letters | Press any key. A big letter shows with a word and a picture. The Mac says the letter. |
-| 6 | Find the Key | A letter shows on a MacBook keyboard. Find the key and press it. |
+### Trackpad
 
-Every 5 successes (10 bubbles) you get music, a star shower and a "Yay!".
+| Game | Skill |
+|------|-------|
+| Catch the Star | Move the pointer into a glowing circle and keep it there. The circle gets smaller after each star. |
+| Pop Bubbles | Click the bubbles. |
+| Wake the Animals | Double-click a sleeping animal. It jumps up and says its sound. |
+| Feed the Friends | Press and hold, drag the animal to its food, then release. |
+| Magic Paint | Press and hold, then move to paint rainbow lines. The tone goes up and down with the pointer. The space bar makes a clean page. |
+| Flashlight | The pointer is a flashlight in a dark garden. Hold the light on a hidden friend to find it. |
+| Rocket to the Moon | Slide two fingers up to scroll. The rocket flies to the moon. |
+| Balloon Pop | Pinch: spread two fingers apart to blow up the balloon until it pops. |
+
+### Keyboard
+
+| Game | Skill |
+|------|-------|
+| Big Letters | Press any key. A big letter shows with a word and a picture. The Mac says the letter. |
+| Find the Key | A letter shows on a MacBook keyboard. Find the key and press it. |
+| Spell a Word | Type a short word (CAT, DOG, SUN, ...) one letter at a time. The next key glows on the keyboard. |
+| Piano | Keys A to ' are the white keys, W E T Y U O P are the black keys. Press the gold keys to play "Twinkle Twinkle". |
+| Frog Hop | Use the arrow keys to hop the frog over the lily pads to the fly. |
+| Bunny Jump | Press the space bar to jump over logs. The space bar glows when it is time to jump. |
+
+Most games give music, a star shower and a "Yay!" after every few successes.
+
+### Your own words
+
+Add `?words=` to the address to use your own words in Spell a Word, for example:
+
+    https://<user>.github.io/<repo>/?words=sam,mama,papa
 
 ## Deploy (GitHub Pages classic)
 

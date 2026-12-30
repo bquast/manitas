@@ -80,6 +80,14 @@ body.play #home { display: block; }
 	font-size: 22px; font-weight: 800; display: none;
 }
 body.piano #hud #row { display: block; }
+#hud #songs {
+	position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+	display: none; gap: 8px; pointer-events: auto;
+}
+body.piano #hud #songs { display: flex; }
+#hud #songs button { position: static; width: 58px; height: 58px; font-size: 28px; }
+#hud #songs button.on { background: rgba(255,216,77,.3); box-shadow: inset 0 0 0 3px #ffd84d; }
+#hud #songs #play { width: auto; padding: 0 20px; border-radius: 30px; margin-right: 10px; background: rgba(125,255,138,.22); }
 #fs { right: 94px; }
 #hint {
 	position: fixed; bottom: 1.6vh; left: 50%; transform: translateX(-50%); z-index: 2;
@@ -125,6 +133,7 @@ body.piano #hud #row { display: block; }
 <div id="hud">
 	<button id="home" title="Inicio">🏠</button>
 	<button id="row" title="Cambiar la fila del piano"></button>
+	<div id="songs"><button id="play" title="Escuchar la canción">▶</button></div>
 	<button id="fs" title="Pantalla completa">⛶</button>
 	<button id="snd" title="Sonido">🔊</button>
 </div>
@@ -1889,11 +1898,43 @@ const PROWS = {
 		other: '⬆️ A S D'
 	}
 };
-/* "Estrellita, ¿dónde estás?" */
-const SONG = [60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60];
+/* traditional songs (public domain melodies), as [midi note, beats];
+   all notes are in 60..76, so every song fits both piano rows */
+const ph = (notes, beats) => notes.map((m, i) => [m, beats[i]]);
+const TWINKLE1 = ph([60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60], [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2]);
+const TWINKLE2 = ph([67, 67, 65, 65, 64, 64, 62], [1, 1, 1, 1, 1, 1, 2]);
+const MART = (a, b) => a.concat(a, b, b);
+const SONGS = [
+	{ e: '🪜', name: 'Do, re, mi', notes: ph([60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60],
+		[.5, .5, .5, .5, .5, .5, .5, 1, .5, .5, .5, .5, .5, .5, 1.5]) },
+	{ e: '⭐', name: 'Estrellita', notes: TWINKLE1.concat(TWINKLE2, TWINKLE2, TWINKLE1) },
+	{ e: '🐣', name: 'Los pollitos', notes: ph(
+		[60, 62, 64, 65, 67, 67, 69, 72, 69, 72, 67, 67, 65, 65, 65, 67, 64, 64, 62, 62, 62, 64, 60, 60],
+		[.5, .5, .5, .5, 1, 1, .5, .5, .5, .5, 1, 1, .5, .5, .5, .5, 1, 1, .5, .5, .5, .5, 1, 1]) },
+	{ e: '🍚', name: 'Arroz con leche', notes: ph(
+		[60, 65, 69, 65, 65, 60, 65, 65, 69, 67, 69, 70, 69, 67, 65, 64, 64, 60, 62, 64, 64, 65],
+		[.5, .5, .5, .5, 1, .5, .5, .5, .5, 1, .5, .5, .5, .5, .5, 1, .5, .5, .5, .5, .5, 1.5]) },
+	{ e: '🎂', name: 'Cumpleaños feliz', notes: ph(
+		[60, 60, 62, 60, 65, 64, 60, 60, 62, 60, 67, 65, 60, 60, 72, 69, 65, 64, 62, 70, 70, 69, 65, 67, 65],
+		[.75, .25, 1, 1, 1, 2, .75, .25, 1, 1, 1, 2, .75, .25, 1, 1, 1, 1, 2, .75, .25, 1, 1, 1, 2]) },
+	{ e: '🔔', name: 'Martinillo', notes: MART(ph([67, 69, 71, 67], [1, 1, 1, 1]), ph([71, 72, 74], [1, 1, 2]))
+		.concat(MART(ph([74, 76, 74, 72, 71, 67], [.5, .5, .5, .5, 1, 1]), ph([67, 62, 67], [1, 1, 2]))) },
+	{ e: '🕷️', name: 'La araña pequeñita', notes: ph(
+		[60, 65, 65, 65, 67, 69, 69, 69, 67, 65, 67, 69, 65,
+			69, 69, 70, 72, 72, 70, 69, 70, 72, 69,
+			65, 65, 67, 69, 69, 67, 65, 67, 69, 65,
+			60, 60, 65, 65, 65, 67, 69, 69, 69, 67, 65, 67, 69, 65],
+		[.5, 1, .5, 1, .5, 1.5, 1, .5, 1, .5, 1, .5, 1.5,
+			1, .5, 1, 1.5, 1, .5, 1, .5, 1, 1.5,
+			1, .5, 1, 1.5, 1, .5, 1, .5, 1, 1.5,
+			.5, .5, 1, .5, 1, .5, 1.5, 1, .5, 1, .5, 1, .5, 1.5]) },
+	{ e: '🐮', name: 'El viejo MacDonald', notes: ph(
+		[67, 67, 67, 62, 64, 64, 62, 71, 71, 69, 69, 67, 62, 67, 67, 67, 62, 64, 64, 62, 71, 71, 69, 69, 67],
+		[1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 3]) }
+];
 
 const piano = {
-	hint: 'Toca las teclas para hacer música · sigue la tecla dorada para tocar «Estrellita»',
+	hint: 'Elige una canción arriba · ▶ para escucharla · luego sigue la tecla dorada',
 	every: 1000,
 	row: (() => {
 		try {
@@ -1902,11 +1943,65 @@ const piano = {
 			return 'mid';
 		}
 	})(),
+	song: (() => {
+		try {
+			return clamp(parseInt(localStorage.getItem('lh-piano-song'), 10) || 1, 0, SONGS.length - 1);
+		} catch (err) {
+			return 1;
+		}
+	})(),
+	timers: [],
 	start() {
 		this.on = {};
 		this.N = [];
 		this.si = 0;
+		this.demo = false;
 		this.label();
+		this.chips();
+	},
+	S() {
+		return SONGS[this.song].notes;
+	},
+	chips() {
+		document.querySelectorAll('#songs .song').forEach((b, i) => b.classList.toggle('on', i === this.song));
+	},
+	pickSong(i) {
+		this.stop();
+		this.song = i;
+		this.si = 0;
+		try {
+			localStorage.setItem('lh-piano-song', i);
+		} catch (err) {}
+		this.chips();
+		say(SONGS[i].name);
+	},
+	stop() {
+		this.timers.forEach(clearTimeout);
+		this.timers = [];
+		this.demo = false;
+	},
+	listen() {
+		this.stop();
+		this.si = 0;
+		this.demo = true;
+		const beat = 420, R = this.R(), keys = R.w.concat(R.b);
+		let t = 300;
+		this.S().forEach(([m, b], i) => {
+			this.timers.push(setTimeout(() => {
+				const k = keys.find(q => q[2] === m);
+				if (!k || S.mode !== piano) return;
+				const r = this.rect(k[1]);
+				pianoTone(m);
+				this.on[k[1]] = Math.min(0.3, b * beat / 1000);
+				this.N.push({ x: r.x + r.w / 2, y: r.y - 20, hue: (m - 60) * 30 % 360, e: pick(['♪', '♫']), t: 0, dx: rnd(-40, 40) });
+				this.si = i + 1;
+			}, t));
+			t += b * beat;
+		});
+		this.timers.push(setTimeout(() => {
+			this.demo = false;
+			this.si = 0;
+		}, t + 400));
 	},
 	R() {
 		return PROWS[this.row];
@@ -1915,6 +2010,8 @@ const piano = {
 		$('#row').textContent = this.R().other;
 	},
 	toggle() {
+		this.stop();
+		this.si = 0;
 		this.row = this.row === 'mid' ? 'low' : 'mid';
 		try {
 			localStorage.setItem('lh-piano-row', this.row);
@@ -1935,7 +2032,9 @@ const piano = {
 		return null;
 	},
 	want() {
-		const k = this.R().w.find(q => q[2] === SONG[this.si]);
+		if (this.demo) return '';
+		const n = this.S()[this.si], R = this.R();
+		const k = n && R.w.concat(R.b).find(q => q[2] === n[0]);
 		return k ? k[1] : '';
 	},
 	play(code) {
@@ -1944,9 +2043,11 @@ const piano = {
 		pianoTone(r.m);
 		this.on[code] = 0.3;
 		this.N.push({ x: r.x + r.w / 2, y: r.y - 20, hue: (r.m - 60) * 30 % 360, e: pick(['♪', '♫']), t: 0, dx: rnd(-40, 40) });
-		if (r.m === SONG[this.si]) {
+		if (this.demo) this.stop(), this.si = 0;
+		const n = this.S()[this.si];
+		if (n && r.m === n[0]) {
 			this.si++;
-			if (this.si >= SONG.length) {
+			if (this.si >= this.S().length) {
 				this.si = 0;
 				S.score++;
 				setTimeout(bigWin, 600);
@@ -2023,10 +2124,15 @@ const piano = {
 			ctx.fillStyle = 'rgba(255,255,255,.8)';
 			ctx.fillText(k[0], r.x + r.w / 2, r.y + r.h - 22);
 		});
-		const n = SONG.length, dg = 28, sx0 = W / 2 - (n - 1) * dg / 2, sy = g.y0 - 70;
+		const n = this.S().length, dg = Math.min(28, W * 0.9 / n), sx0 = W / 2 - (n - 1) * dg / 2, sy = g.y0 - 62;
+		ctx.font = `800 24px ${FONT}, ${EMOJI}`;
+		ctx.fillStyle = 'rgba(255,255,255,.85)';
+		ctx.textAlign = 'center';
+		ctx.textBaseline = 'middle';
+		ctx.fillText(SONGS[this.song].e + ' ' + SONGS[this.song].name + (this.demo ? ' · escucha…' : ''), W / 2, sy - 32);
 		for (let i = 0; i < n; i++) {
 			ctx.beginPath();
-			ctx.arc(sx0 + i * dg, sy, i === this.si ? 9 + pulse * 3 : 8, 0, TAU);
+			ctx.arc(sx0 + i * dg, sy, Math.min(dg * 0.32, 8) + (i === this.si ? 1 + pulse * 3 : 0), 0, TAU);
 			ctx.fillStyle = i < this.si ? '#ffd84d' : i === this.si ? 'rgba(255,216,77,.5)' : 'rgba(255,255,255,.2)';
 			ctx.fill();
 		}
@@ -2381,6 +2487,7 @@ function open(name) {
 }
 
 function home() {
+	piano.stop();
 	S.mode = null;
 	S.banner = null;
 	humStop();
@@ -2399,6 +2506,15 @@ document.querySelectorAll('.card').forEach((c, i) => {
 
 $('#home').addEventListener('click', home);
 $('#row').addEventListener('click', () => piano.toggle());
+$('#play').addEventListener('click', () => piano.listen());
+SONGS.forEach((sg, i) => {
+	const b = document.createElement('button');
+	b.className = 'song';
+	b.title = sg.name;
+	b.textContent = sg.e;
+	b.addEventListener('click', () => piano.pickSong(i));
+	$('#songs').appendChild(b);
+});
 
 $('#snd').addEventListener('click', () => {
 	S.muted = !S.muted;

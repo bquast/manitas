@@ -22,7 +22,7 @@ Fourteen small games that teach young children to use the trackpad and the keybo
 | Big Letters | Press any key. A big letter shows with a Spanish word and a picture (also Ñ). The Mac says the letter and the word. |
 | Find the Key (Busca la tecla) | A letter shows on a map of the MacBook keyboard. The map is 95% of the screen width, so on a 13" MacBook Air each key on screen is right above the real key. Big arrows point down from the key to the real keyboard. A wrong key shows a curved arrow to the right key. |
 | Spell a Word | Type a short word (CAT, DOG, SUN, ...) one letter at a time. The next key glows on the keyboard. |
-| Piano | Two rows: A to ' (black keys W E T Y U O P), or Z to / (black keys S D G H J L ;). The button next to 🏠 changes the row; the page remembers the choice. A small keyboard map at the top lights the row. Press the gold keys to play "Estrellita". |
+| Piano | Two rows: A to ' (black keys W E T Y U O P), or Z to / (black keys S D G H J L ;). The button next to 🏠 changes the row. 8 songs at the top: Do re mi (scale), Estrellita, Los pollitos, Arroz con leche, Cumpleaños feliz, Martinillo, La araña pequeñita, El viejo MacDonald. ▶ plays the song first, with the keys lit. Then the gold key shows the next note. A small keyboard map at the top lights the row. The page remembers the row and the song. |
 | Frog Hop | Use the arrow keys to hop the frog over the lily pads to the fly. |
 | Bunny Jump | Press the space bar to jump over logs. The space bar glows when it is time to jump. |
 
@@ -47,3 +47,7 @@ Add `?words=` to the address to use your own words in Spell a Word, for example:
 - The two-finger swipe-back gesture is blocked in the page, so a game does not close by accident.
 - The keyboard maps use the US layout. Spell a Word uses no words with accents or Ñ.
 - For Find the Key, use full screen (⛶) so the map lines up with the real keys.
+
+## Adding a song
+
+Add an entry to `SONGS` in `index.html`: an emoji, a name and the notes as `[midi, beats]` pairs (60 = C4). Keep notes in 60–76 so the song fits both piano rows. Use only public-domain (traditional) melodies.

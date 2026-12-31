@@ -49,6 +49,21 @@ Add `?words=` to the address to use your own words in Spell a Word, for example:
 - The keyboard maps use the US layout. Spell a Word uses no words with accents or Ñ.
 - For Find the Key, use full screen (⛶) so the map lines up with the real keys.
 
+## iPad and iPhone
+
+The page works with touch. When a finger touches the screen, the games change:
+
+- Catch the Star and Flashlight follow the finger.
+- Rocket to the Moon: swipe a finger up. Balloon Pop: pinch with two fingers.
+- Big Letters, Find the Key and Spell a Word show a keyboard to tap. Frog Hop has arrow buttons to tap. Bunny Jump: tap the screen to jump.
+- On a phone, sizes are smaller and some games change their layout. Turn the phone sideways for the piano and the keyboard games.
+
+Tips:
+
+- **Guided Access** keeps the child inside one app (no home swipe, no notifications): Settings → Accessibility → Guided Access. Start it with a triple-click on the side (or top) button.
+- **Add to Home Screen** (Safari → Share) opens the page without the Safari bars.
+- Sound plays also when the iPhone is on silent (Safari 16.4 and later).
+
 ## Adding a song
 
 Add an entry to `SONGS` in `index.html`: an emoji, a name and the notes as `[midi, beats]` pairs (60 = C4). Use white keys only (C major) and give `base`, the note of the leftmost key; the notes must fit in the 10 white keys from `base`. Use only public-domain (traditional) melodies. Set `d` to a picture in `ART` (strokes in a 160 × 100 box), or add a new one.

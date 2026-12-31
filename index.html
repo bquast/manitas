@@ -55,12 +55,12 @@ h1 {
 	transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s;
 	backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
-.card:hover {
+.card:hover, .card.hov {
 	transform: translateY(-8px) scale(1.05);
 	box-shadow: inset 0 0 0 3px var(--c), 0 0 60px color-mix(in srgb, var(--c) 55%, transparent);
 }
 .card .ico { font-size: 7vh; line-height: 1; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
-.card:hover .ico { transform: scale(1.18) rotate(-7deg); }
+.card:hover .ico, .card.hov .ico { transform: scale(1.18) rotate(-7deg); }
 .card b { font-size: 2.1vh; font-weight: 800; line-height: 1.15; text-align: center; }
 .card i { font-style: normal; font-size: 1.45vh; opacity: .7; text-transform: uppercase; letter-spacing: .16em; }
 
@@ -71,7 +71,7 @@ h1 {
 	background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .2);
 	transition: transform .2s, background .2s;
 }
-#hud button:hover { transform: scale(1.12); background: rgba(255, 255, 255, .24); }
+#hud button:hover, #hud button.hov { transform: scale(1.12); background: rgba(255, 255, 255, .24); }
 #home { left: 18px; display: none; }
 body.play #home { display: block; }
 #snd { right: 18px; }
@@ -80,15 +80,21 @@ body.play #home { display: block; }
 	font-size: 22px; font-weight: 800; display: none;
 }
 body.piano #hud #row { display: block; }
+#hud #mode {
+	right: 170px; width: auto; padding: 0 22px; border-radius: 32px;
+	font-size: 20px; font-weight: 800; display: none;
+}
+body.piano #hud #mode { display: block; }
 #hud #songs {
 	position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
 	display: none; gap: 8px; pointer-events: auto;
 }
 body.piano #hud #songs { display: flex; }
-#hud #songs button { position: static; width: 58px; height: 58px; font-size: 28px; }
+#hud #songs button { position: static; width: 54px; height: 54px; font-size: 26px; }
 #hud #songs button.on { background: rgba(255,216,77,.3); box-shadow: inset 0 0 0 3px #ffd84d; }
 #hud #songs #play { width: auto; padding: 0 20px; border-radius: 30px; margin-right: 10px; background: rgba(125,255,138,.22); }
 #fs { right: 94px; }
+body.fs #hud #fs { display: none; }
 #hint {
 	position: fixed; bottom: 1.6vh; left: 50%; transform: translateX(-50%); z-index: 2;
 	font-size: 2vh; opacity: .5; pointer-events: none; white-space: nowrap;
@@ -133,11 +139,12 @@ body.piano #hud #songs { display: flex; }
 <div id="hud">
 	<button id="home" title="Inicio">🏠</button>
 	<button id="row" title="Cambiar la fila del piano"></button>
+	<button id="mode" title="Modo fácil o avanzado"></button>
 	<div id="songs"><button id="play" title="Escuchar la canción">▶</button></div>
 	<button id="fs" title="Pantalla completa">⛶</button>
 	<button id="snd" title="Sonido">🔊</button>
 </div>
-<div id="hint">Haz clic en un juego</div>
+<div id="hint">Haz clic en un juego · ⛶ = modo juego (para salir: mantén Esc)</div>
 
 <canvas id="fx"></canvas>
 
@@ -1460,13 +1467,23 @@ const wake = {
 /* ---------- game 8: magic paint (click and drag) ---------- */
 
 const paint = {
-	hint: 'Mantén apretado y mueve para pintar · la barra espaciadora limpia la hoja',
+	hint: 'Mantén apretado y mueve para pintar · para borrar, mantén apretado 🧽 un rato',
 	every: 1000,
 	start() {
 		this.p = layer();
 		this.last = null;
 		this.hue = rnd(0, 360);
 		this.used = false;
+		this.erase = -1;
+	},
+	/* the eraser: a round button in the corner that must be held, so it is hard to hit by mistake */
+	ERASE: 1.5,
+	eb() {
+		return { x: W - 74, y: H - 92, r: 46 };
+	},
+	onEb(x, y) {
+		const b = this.eb();
+		return dist(x, y, b.x, b.y) < b.r;
 	},
 	resize() {
 		this.p = layer();
@@ -1493,6 +1510,10 @@ const paint = {
 		c.stroke();
 	},
 	down(x, y) {
+		if (this.onEb(x, y)) {
+			this.erase = 0;
+			return;
+		}
 		this.last = { x, y };
 		this.used = true;
 		this.seg(x, y, x + 0.1, y);
@@ -1510,21 +1531,52 @@ const paint = {
 		humSet(this.note(y));
 	},
 	up() {
+		this.erase = -1;
 		if (!this.last) return;
 		this.last = null;
 		humStop();
 	},
+	/* keys only change the colour of the brush; they never erase */
 	key(e) {
-		if (e.key === ' ' && !e.repeat) {
+		if (e.repeat) return;
+		this.hue = rnd(0, 360);
+		blip(scaleNote(Math.floor(rnd(3, 12))));
+		if (S.ptr.in) burst(S.ptr.x, S.ptr.y, 6, this.hue);
+	},
+	update(dt) {
+		if (this.erase < 0) return;
+		if (!S.ptr.down || !this.onEb(S.ptr.x, S.ptr.y)) {
+			this.erase = -1;
+			return;
+		}
+		this.erase += dt;
+		if (this.erase >= this.ERASE) {
+			this.erase = -1;
 			this.p = layer();
 			this.used = false;
 			shower(40);
 			chime();
 		}
 	},
-	update() {},
 	draw(ctx) {
 		ctx.drawImage(this.p.c, 0, 0, W, H);
+		const b = this.eb(), f = this.erase > 0 ? this.erase / this.ERASE : 0;
+		ctx.fillStyle = 'rgba(255,255,255,.14)';
+		ctx.strokeStyle = 'rgba(255,255,255,.3)';
+		ctx.lineWidth = 2;
+		ctx.beginPath();
+		ctx.arc(b.x, b.y, b.r, 0, TAU);
+		ctx.fill();
+		ctx.stroke();
+		emojiAt(ctx, '🧽', b.x + Math.sin(S.t * 30) * 3 * f, b.y, 46);
+		if (f > 0) {
+			ctx.lineWidth = 8;
+			ctx.lineCap = 'round';
+			ctx.strokeStyle = '#ffe066';
+			ctx.beginPath();
+			ctx.arc(b.x, b.y, b.r + 8, -Math.PI / 2, -Math.PI / 2 + TAU * f);
+			ctx.stroke();
+		}
 		if (!this.used) {
 			ctx.globalAlpha = 0.45 + 0.25 * Math.sin(S.t * 3);
 			emojiAt(ctx, '🖌️', W / 2, H / 2, 140);
@@ -1881,86 +1933,331 @@ const spell = {
 
 /* ---------- game 12: piano (keys A to ') ---------- */
 
-/* white keys: [label, code, midi]; black keys: [label, code, midi, position between white keys] */
+/* the two keyboard rows the piano can use: the white keys, and the row above them for black keys */
 const PROWS = {
 	mid: {
-		w: [['A', 'KeyA', 60], ['S', 'KeyS', 62], ['D', 'KeyD', 64], ['F', 'KeyF', 65], ['G', 'KeyG', 67], ['H', 'KeyH', 69],
-			['J', 'KeyJ', 71], ['K', 'KeyK', 72], ['L', 'KeyL', 74], [';', 'Semicolon', 76], ["'", 'Quote', 77]],
-		b: [['W', 'KeyW', 61, 1], ['E', 'KeyE', 63, 2], ['T', 'KeyT', 66, 4], ['Y', 'KeyY', 68, 5],
-			['U', 'KeyU', 70, 6], ['O', 'KeyO', 73, 8], ['P', 'KeyP', 75, 9]],
+		w: [['A', 'KeyA'], ['S', 'KeyS'], ['D', 'KeyD'], ['F', 'KeyF'], ['G', 'KeyG'], ['H', 'KeyH'],
+			['J', 'KeyJ'], ['K', 'KeyK'], ['L', 'KeyL'], [';', 'Semicolon'], ["'", 'Quote']],
+		up: [['Q', 'KeyQ'], ['W', 'KeyW'], ['E', 'KeyE'], ['R', 'KeyR'], ['T', 'KeyT'], ['Y', 'KeyY'],
+			['U', 'KeyU'], ['I', 'KeyI'], ['O', 'KeyO'], ['P', 'KeyP'], ['[', 'BracketLeft']],
 		other: '⬇️ Z X C'
 	},
 	low: {
-		w: [['Z', 'KeyZ', 60], ['X', 'KeyX', 62], ['C', 'KeyC', 64], ['V', 'KeyV', 65], ['B', 'KeyB', 67],
-			['N', 'KeyN', 69], ['M', 'KeyM', 71], [',', 'Comma', 72], ['.', 'Period', 74], ['/', 'Slash', 76]],
-		b: [['S', 'KeyS', 61, 1], ['D', 'KeyD', 63, 2], ['G', 'KeyG', 66, 4], ['H', 'KeyH', 68, 5],
-			['J', 'KeyJ', 70, 6], ['L', 'KeyL', 73, 8], [';', 'Semicolon', 75, 9]],
+		w: [['Z', 'KeyZ'], ['X', 'KeyX'], ['C', 'KeyC'], ['V', 'KeyV'], ['B', 'KeyB'],
+			['N', 'KeyN'], ['M', 'KeyM'], [',', 'Comma'], ['.', 'Period'], ['/', 'Slash']],
+		up: [['A', 'KeyA'], ['S', 'KeyS'], ['D', 'KeyD'], ['F', 'KeyF'], ['G', 'KeyG'],
+			['H', 'KeyH'], ['J', 'KeyJ'], ['K', 'KeyK'], ['L', 'KeyL'], [';', 'Semicolon']],
 		other: '⬆️ A S D'
 	}
 };
-/* traditional songs (public domain melodies), as [midi note, beats];
-   all notes are in 60..76, so every song fits both piano rows */
+const isWhite = m => [0, 2, 4, 5, 7, 9, 11].includes(((m % 12) + 12) % 12);
+
+function whitesFrom(base, n) {
+	const r = [];
+	for (let m = base; r.length < n; m++) if (isWhite(m)) r.push(m);
+	return r;
+}
+
+/* traditional songs (public domain melodies) as [midi note, beats].
+   All songs are in C major, so they use white keys only. base is the note of the
+   leftmost key; every song fits in 10 white keys, so it fits both rows. */
 const ph = (notes, beats) => notes.map((m, i) => [m, beats[i]]);
 const TWINKLE1 = ph([60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60], [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2]);
 const TWINKLE2 = ph([67, 67, 65, 65, 64, 64, 62], [1, 1, 1, 1, 1, 1, 2]);
-const MART = (a, b) => a.concat(a, b, b);
+const TWICE = (a, b) => a.concat(a, b, b);
+const BELEN1 = ph([60, 60, 60, 60, 59, 60, 62, 59], [.5, .5, .5, .5, 1, .5, .5, 2]);
+const BELEN2 = ph([62, 62, 64, 65, 64, 62, 64, 60], [.5, .5, .5, .5, 1, .5, .5, 2]);
 const SONGS = [
-	{ e: '🪜', name: 'Do, re, mi', notes: ph([60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60],
+	{ e: '🪜', name: 'Do, re, mi', d: 'rainbow', base: 60, notes: ph([60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60],
 		[.5, .5, .5, .5, .5, .5, .5, 1, .5, .5, .5, .5, .5, .5, 1.5]) },
-	{ e: '⭐', name: 'Estrellita', notes: TWINKLE1.concat(TWINKLE2, TWINKLE2, TWINKLE1) },
-	{ e: '🐣', name: 'Los pollitos', notes: ph(
+	{ e: '⭐', name: 'Estrellita', d: 'star', base: 60, notes: TWINKLE1.concat(TWINKLE2, TWINKLE2, TWINKLE1) },
+	{ e: '🐣', name: 'Los pollitos', d: 'chick', base: 60, notes: ph(
 		[60, 62, 64, 65, 67, 67, 69, 72, 69, 72, 67, 67, 65, 65, 65, 67, 64, 64, 62, 62, 62, 64, 60, 60],
 		[.5, .5, .5, .5, 1, 1, .5, .5, .5, .5, 1, 1, .5, .5, .5, .5, 1, 1, .5, .5, .5, .5, 1, 1]) },
-	{ e: '🍚', name: 'Arroz con leche', notes: ph(
-		[60, 65, 69, 65, 65, 60, 65, 65, 69, 67, 69, 70, 69, 67, 65, 64, 64, 60, 62, 64, 64, 65],
+	{ e: '🍚', name: 'Arroz con leche', d: 'bowl', base: 55, notes: ph(
+		[55, 60, 64, 60, 60, 55, 60, 60, 64, 62, 64, 65, 64, 62, 60, 59, 59, 55, 57, 59, 59, 60],
 		[.5, .5, .5, .5, 1, .5, .5, .5, .5, 1, .5, .5, .5, .5, .5, 1, .5, .5, .5, .5, .5, 1.5]) },
-	{ e: '🎂', name: 'Cumpleaños feliz', notes: ph(
-		[60, 60, 62, 60, 65, 64, 60, 60, 62, 60, 67, 65, 60, 60, 72, 69, 65, 64, 62, 70, 70, 69, 65, 67, 65],
+	{ e: '🎂', name: 'Cumpleaños feliz', d: 'cake', base: 55, notes: ph(
+		[55, 55, 57, 55, 60, 59, 55, 55, 57, 55, 62, 60, 55, 55, 67, 64, 60, 59, 57, 65, 65, 64, 60, 62, 60],
 		[.75, .25, 1, 1, 1, 2, .75, .25, 1, 1, 1, 2, .75, .25, 1, 1, 1, 1, 2, .75, .25, 1, 1, 1, 2]) },
-	{ e: '🔔', name: 'Martinillo', notes: MART(ph([67, 69, 71, 67], [1, 1, 1, 1]), ph([71, 72, 74], [1, 1, 2]))
-		.concat(MART(ph([74, 76, 74, 72, 71, 67], [.5, .5, .5, .5, 1, 1]), ph([67, 62, 67], [1, 1, 2]))) },
-	{ e: '🕷️', name: 'La araña pequeñita', notes: ph(
-		[60, 65, 65, 65, 67, 69, 69, 69, 67, 65, 67, 69, 65,
-			69, 69, 70, 72, 72, 70, 69, 70, 72, 69,
-			65, 65, 67, 69, 69, 67, 65, 67, 69, 65,
-			60, 60, 65, 65, 65, 67, 69, 69, 69, 67, 65, 67, 69, 65],
+	{ e: '🔔', name: 'Martinillo', d: 'bell', base: 60, notes: TWICE(ph([67, 69, 71, 67], [1, 1, 1, 1]), ph([71, 72, 74], [1, 1, 2]))
+		.concat(TWICE(ph([74, 76, 74, 72, 71, 67], [.5, .5, .5, .5, 1, 1]), ph([67, 62, 67], [1, 1, 2]))) },
+	{ e: '🕷️', name: 'La araña pequeñita', d: 'spider', base: 55, notes: ph(
+		[55, 60, 60, 60, 62, 64, 64, 64, 62, 60, 62, 64, 60,
+			64, 64, 65, 67, 67, 65, 64, 65, 67, 64,
+			60, 60, 62, 64, 64, 62, 60, 62, 64, 60,
+			55, 55, 60, 60, 60, 62, 64, 64, 64, 62, 60, 62, 64, 60],
 		[.5, 1, .5, 1, .5, 1.5, 1, .5, 1, .5, 1, .5, 1.5,
 			1, .5, 1, 1.5, 1, .5, 1, .5, 1, 1.5,
 			1, .5, 1, 1.5, 1, .5, 1, .5, 1, 1.5,
 			.5, .5, 1, .5, 1, .5, 1.5, 1, .5, 1, .5, 1, .5, 1.5]) },
-	{ e: '🐮', name: 'El viejo MacDonald', notes: ph(
+	{ e: '🐮', name: 'El viejo MacDonald', d: 'cow', base: 60, notes: ph(
 		[67, 67, 67, 62, 64, 64, 62, 71, 71, 69, 69, 67, 62, 67, 67, 67, 62, 64, 64, 62, 71, 71, 69, 69, 67],
-		[1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 3]) }
+		[1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 3]) },
+	{ e: '🎄', name: 'Campanas de Belén', d: 'tree', base: 59, notes: BELEN1.concat(BELEN2, BELEN1, BELEN2, ph(
+		[64, 67, 67, 69, 67, 65, 69, 67, 67, 69, 67, 69, 71, 72, 67, 67, 65, 64, 62, 60],
+		[1, 1, .5, .5, .5, .5, 1, 2, .5, .5, .5, .5, .5, .5, 2, .5, .5, .5, .5, 2])) }
 ];
+
+function store(k, v) {
+	try {
+		if (v === undefined) return localStorage.getItem(k);
+		localStorage.setItem(k, v);
+	} catch (err) {}
+	return null;
+}
+
+/* ---------- piano drawings: each song paints a picture, one brush stroke at a time ----------
+   Coordinates are in a 160 x 100 box. A stroke is { c: colour, p: points, w: width }. */
+const ART_ = {
+	ell: (cx, cy, rx, ry, a0, a1, n) => {
+		n = n || 28;
+		return Array.from({ length: n + 1 }, (_, i) => {
+			const a = a0 + (a1 - a0) * i / n;
+			return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
+		});
+	},
+	star: (cx, cy, R, r) => Array.from({ length: 11 }, (_, i) => {
+		const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R;
+		return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
+	}),
+	wave: (x0, x1, y, amp, waves) => Array.from({ length: 41 }, (_, i) => [lerp(x0, x1, i / 40), y + Math.sin(i / 40 * waves * TAU) * amp]),
+	vwave: (x, y0, y1, amp, waves) => Array.from({ length: 21 }, (_, i) => [x + Math.sin(i / 20 * waves * TAU) * amp, lerp(y0, y1, i / 20)])
+};
+const stroke = (c, p, w) => ({ c, p, w: w || 1 });
+
+const ART = {
+	rainbow() {
+		const { ell } = ART_;
+		const cols = ['#ff5e7e', '#ffa94d', '#ffe066', '#7ae582', '#5ecbff', '#b48cff'];
+		return cols.map((c, i) => stroke(c, ell(80, 94, 70 - i * 8, 70 - i * 8, Math.PI, TAU, 36), 1.3))
+			.concat([stroke('#ffe066', ell(140, 18, 8, 8, 0, TAU, 18))])
+			.concat([0, 1, 2, 3, 4, 5].map(j => {
+				const a = j * Math.PI / 3;
+				return stroke('#ffe066', [[140 + Math.cos(a) * 12, 18 + Math.sin(a) * 12], [140 + Math.cos(a) * 17, 18 + Math.sin(a) * 17]], 0.7);
+			}));
+	},
+	star() {
+		const { ell, star } = ART_;
+		return [
+			stroke('#ffd84d', star(80, 54, 42, 17), 1.4),
+			stroke('#fff6a8', star(132, 22, 10, 4)),
+			stroke('#fff6a8', star(140, 70, 7, 2.8)),
+			stroke('#c9d6ff', ell(26, 40, 14, 14, 0.5 * Math.PI, 1.5 * Math.PI, 20).concat(ell(32, 40, 15.2, 15.2, 4.307, 1.976, 20))),
+			stroke('#fff6a8', star(36, 84, 6, 2.4))
+		];
+	},
+	chick() {
+		const { ell, wave } = ART_;
+		return [
+			stroke('#6cc56a', wave(10, 150, 95, 2.5, 7)),
+			stroke('#ffd84d', ell(80, 64, 30, 25, 0, TAU, 40), 1.3),
+			stroke('#ffd84d', ell(80, 24, 15, 15, 0, TAU, 30), 1.3),
+			stroke('#f5b700', ell(96, 64, 8, 11, -0.5 * Math.PI, 0.5 * Math.PI, 16)),
+			stroke('#ff9f43', [[94, 20], [106, 25], [94, 30], [94, 20]]),
+			stroke('#5ecbff', ell(85, 20, 2, 2, 0, TAU, 10), 1.4),
+			stroke('#ff9f43', [[72, 88], [71, 96], [64, 98]]),
+			stroke('#ff9f43', [[88, 88], [89, 96], [96, 98]])
+		];
+	},
+	bowl() {
+		const { ell, vwave } = ART_;
+		return [
+			stroke('#c9d6ff', vwave(64, 38, 12, 3, 1.5), 0.8),
+			stroke('#c9d6ff', vwave(80, 36, 8, 3, 1.5), 0.8),
+			stroke('#c9d6ff', vwave(96, 38, 12, 3, 1.5), 0.8),
+			stroke('#ffffff', [].concat(...[0, 1, 2, 3, 4, 5, 6].map(i => ell(44 + i * 12, 52, 6, 6, Math.PI, TAU, 10)))),
+			stroke('#ff7ab6', [[34, 54], [126, 54]]),
+			stroke('#ff7ab6', ell(80, 54, 46, 40, 0, Math.PI, 32), 1.3),
+			stroke('#ff7ab6', [[66, 97], [94, 97]]),
+			stroke('#d0d6e6', [[134, 16], [114, 48]]),
+			stroke('#d0d6e6', ell(137, 11, 5, 7, 0, TAU, 14))
+		];
+	},
+	cake() {
+		const { ell, wave } = ART_;
+		return [
+			stroke('#c9d6ff', [[22, 97], [138, 97]]),
+			stroke('#ff9ec7', [[34, 96], [34, 68], [126, 68], [126, 96]], 1.3),
+			stroke('#ffffff', wave(34, 126, 68, 2.5, 6)),
+			stroke('#b48cff', [[50, 68], [50, 46], [110, 46], [110, 68]], 1.3),
+			stroke('#ffffff', wave(50, 110, 46, 2.5, 4)),
+			stroke('#5ecbff', [[66, 45], [66, 30]]),
+			stroke('#7ae582', [[80, 45], [80, 28]]),
+			stroke('#ffe066', [[94, 45], [94, 30]]),
+			stroke('#ff9f43', ell(66, 24, 2.5, 4.5, 0, TAU, 12)),
+			stroke('#ff9f43', ell(80, 22, 2.5, 4.5, 0, TAU, 12)),
+			stroke('#ff9f43', ell(94, 24, 2.5, 4.5, 0, TAU, 12))
+		];
+	},
+	bell() {
+		const { ell } = ART_;
+		const L = [[80, 19], [69, 22], [61, 32], [58, 48], [55, 64], [48, 74], [42, 79]];
+		const R = L.map(([x, y]) => [160 - x, y]).reverse();
+		return [
+			stroke('#ffd84d', ell(80, 13, 5, 5, 0, TAU, 14)),
+			stroke('#ffd84d', L.concat(R), 1.3),
+			stroke('#f5b700', ell(80, 79, 38, 5, 0, Math.PI, 20)),
+			stroke('#ff9f43', ell(80, 88, 5, 5, 0, TAU, 14), 1.2),
+			stroke('#ffffff', [[32, 40], [22, 34]]),
+			stroke('#ffffff', [[30, 56], [18, 56]]),
+			stroke('#ffffff', [[128, 40], [138, 34]]),
+			stroke('#ffffff', [[130, 56], [142, 56]])
+		];
+	},
+	spider() {
+		const { ell } = ART_, cx = 52, cy = 46, out = [];
+		for (let j = 0; j < 6; j++) {
+			const a = j * Math.PI / 3;
+			out.push(stroke('#c9d6ff', [[cx, cy], [cx + Math.cos(a) * 38, cy + Math.sin(a) * 38]], 0.6));
+		}
+		[12, 22, 32].forEach(r => out.push(stroke('#c9d6ff',
+			Array.from({ length: 7 }, (_, j) => [cx + Math.cos(j * Math.PI / 3) * r, cy + Math.sin(j * Math.PI / 3) * r]), 0.6)));
+		out.push(stroke('#ffffff', [[118, 2], [118, 46]], 0.5));
+		out.push(stroke('#b48cff', ell(118, 64, 9, 10, 0, TAU, 20), 1.4));
+		out.push(stroke('#b48cff', ell(118, 51, 6, 6, 0, TAU, 14), 1.3));
+		for (const sd of [-1, 1]) {
+			for (let j = 0; j < 4; j++) {
+				const y = 58 + j * 4;
+				out.push(stroke('#b48cff', [[118 + sd * 7, y], [118 + sd * 17, y - 6 + j * 2], [118 + sd * 22, y + 6 + j * 3]]));
+			}
+		}
+		out.push(stroke('#ffe066', ell(115, 50, 1.2, 1.2, 0, TAU, 8), 1.2));
+		out.push(stroke('#ffe066', ell(121, 50, 1.2, 1.2, 0, TAU, 8), 1.2));
+		return out;
+	},
+	cow() {
+		const { ell, wave } = ART_;
+		return [
+			stroke('#ffffff', ell(80, 52, 28, 32, 0, TAU, 40), 1.3),
+			stroke('#ffe066', [[62, 24], [54, 8], [68, 20]]),
+			stroke('#ffe066', [[98, 24], [106, 8], [92, 20]]),
+			stroke('#ff9ec7', ell(42, 36, 11, 6, 0, TAU, 20)),
+			stroke('#ff9ec7', ell(118, 36, 11, 6, 0, TAU, 20)),
+			stroke('#c07a4a', ell(66, 36, 7, 5, 0, TAU, 16)),
+			stroke('#c07a4a', ell(97, 58, 5, 4, 0, TAU, 14)),
+			stroke('#5ecbff', ell(70, 50, 3, 3, 0, TAU, 12), 1.4),
+			stroke('#5ecbff', ell(90, 50, 3, 3, 0, TAU, 12), 1.4),
+			stroke('#ff9ec7', ell(80, 74, 19, 11, 0, TAU, 30), 1.2),
+			stroke('#ff7ab6', ell(73, 74, 2.5, 2.5, 0, TAU, 10)),
+			stroke('#ff7ab6', ell(87, 74, 2.5, 2.5, 0, TAU, 10)),
+			stroke('#7ae582', wave(10, 150, 97, 2, 8))
+		];
+	},
+	tree() {
+		const { ell, star } = ART_;
+		const orn = [[72, 38, '#ff5e7e'], [90, 48, '#5ecbff'], [62, 58, '#ffe066'], [100, 66, '#b48cff'], [70, 76, '#ff9f43'], [94, 80, '#ff5e7e']];
+		return [
+			stroke('#ffd84d', star(80, 10, 8, 3.5), 1.2),
+			stroke('#6cc56a', [[80, 18], [60, 40], [70, 40], [50, 62], [62, 62], [40, 86], [120, 86], [98, 62], [110, 62], [90, 40], [100, 40], [80, 18]], 1.4),
+			stroke('#c07a4a', [[72, 86], [72, 97], [88, 97], [88, 86]], 1.2),
+			stroke('#ffd84d', [[66, 44], [96, 52]], 0.7),
+			stroke('#ffd84d', [[56, 68], [106, 76]], 0.7)
+		].concat(orn.map(([x, y, c]) => stroke(c, ell(x, y, 3, 3, 0, TAU, 12), 1.3)));
+	}
+};
+
+const ART_C = {};
+
+function artGeo(name) {
+	if (ART_C[name]) return ART_C[name];
+	const st = ART[name]().map(s => {
+		const segs = [];
+		let L = 0;
+		for (let i = 1; i < s.p.length; i++) {
+			const d = dist(s.p[i][0], s.p[i][1], s.p[i - 1][0], s.p[i - 1][1]);
+			segs.push(d);
+			L += d;
+		}
+		return Object.assign({ segs, L }, s);
+	});
+	ART_C[name] = { st, total: st.reduce((a, s) => a + s.L, 0) };
+	return ART_C[name];
+}
+
+/* draws the first len units of the drawing into the box; returns the brush tip */
+function drawArt(ctx, name, x, y, w, h, len, glow) {
+	const A = artGeo(name), s = Math.min(w / 160, h / 100), ox = x + (w - 160 * s) / 2, oy = y + (h - 100 * s) / 2;
+	let left = len, tip = null;
+	ctx.save();
+	ctx.lineCap = 'round';
+	ctx.lineJoin = 'round';
+	for (const st of A.st) {
+		if (left <= 0) break;
+		const P = st.p.map(([px, py]) => [ox + px * s, oy + py * s]), path = new Path2D();
+		path.moveTo(P[0][0], P[0][1]);
+		let used = 0;
+		tip = P[0];
+		for (let i = 1; i < P.length; i++) {
+			const d = st.segs[i - 1];
+			if (used + d <= left) {
+				path.lineTo(P[i][0], P[i][1]);
+				used += d;
+				tip = P[i];
+			} else {
+				const f = (left - used) / d;
+				tip = [lerp(P[i - 1][0], P[i][0], f), lerp(P[i - 1][1], P[i][1], f)];
+				path.lineTo(tip[0], tip[1]);
+				break;
+			}
+		}
+		left -= st.L;
+		ctx.strokeStyle = st.c;
+		ctx.shadowColor = st.c;
+		ctx.shadowBlur = glow;
+		ctx.lineWidth = 4.5 * s * st.w;
+		ctx.stroke(path);
+		ctx.shadowBlur = 0;
+		ctx.strokeStyle = 'rgba(255,255,255,.45)';
+		ctx.lineWidth = 1.4 * s * st.w;
+		ctx.stroke(path);
+	}
+	ctx.restore();
+	return tip;
+}
 
 const piano = {
 	hint: 'Elige una canción arriba · ▶ para escucharla · luego sigue la tecla dorada',
 	every: 1000,
-	row: (() => {
-		try {
-			return localStorage.getItem('lh-piano-row') === 'low' ? 'low' : 'mid';
-		} catch (err) {
-			return 'mid';
-		}
-	})(),
-	song: (() => {
-		try {
-			return clamp(parseInt(localStorage.getItem('lh-piano-song'), 10) || 1, 0, SONGS.length - 1);
-		} catch (err) {
-			return 1;
-		}
-	})(),
+	row: store('lh-piano-row') === 'low' ? 'low' : 'mid',
+	adv: store('lh-piano-adv') === '1',
+	song: clamp(parseInt(store('lh-piano-song'), 10) || 1, 0, SONGS.length - 1),
 	timers: [],
 	start() {
 		this.on = {};
 		this.N = [];
 		this.si = 0;
 		this.demo = false;
+		this.cl = 0;
+		this.fin = 0;
+		this.tip = null;
 		this.label();
 		this.chips();
 	},
+	/* how much of the drawing the song has painted so far */
+	target() {
+		return (this.fin > 0 ? 1 : this.si / this.S().length) * artGeo(SONGS[this.song].d).total;
+	},
+	R() {
+		return PROWS[this.row];
+	},
 	S() {
 		return SONGS[this.song].notes;
+	},
+	/* the keys of the piano now: white keys from the song's base note; in advanced mode also black keys */
+	keys() {
+		const R = this.R(), ws = whitesFrom(SONGS[this.song].base, R.w.length), out = [];
+		ws.forEach((m, i) => out.push({ lab: R.w[i][0], code: R.w[i][1], m, black: false, i }));
+		if (this.adv) {
+			ws.forEach((m, i) => {
+				if (i > 0 && m - ws[i - 1] === 2) out.push({ lab: R.up[i][0], code: R.up[i][1], m: m - 1, black: true, i });
+			});
+		}
+		return out;
+	},
+	label() {
+		$('#row').textContent = this.R().other;
+		$('#mode').textContent = this.adv ? '🐣 Fácil' : '🎓 Avanzado';
 	},
 	chips() {
 		document.querySelectorAll('#songs .song').forEach((b, i) => b.classList.toggle('on', i === this.song));
@@ -1969,31 +2266,48 @@ const piano = {
 		this.stop();
 		this.song = i;
 		this.si = 0;
-		try {
-			localStorage.setItem('lh-piano-song', i);
-		} catch (err) {}
+		this.on = {};
+		store('lh-piano-song', i);
 		this.chips();
 		say(SONGS[i].name);
+	},
+	toggle() {
+		this.stop();
+		this.si = 0;
+		this.row = this.row === 'mid' ? 'low' : 'mid';
+		store('lh-piano-row', this.row);
+		this.on = {};
+		this.label();
+		chime();
+	},
+	toggleAdv() {
+		this.stop();
+		this.adv = !this.adv;
+		store('lh-piano-adv', this.adv ? '1' : '0');
+		this.on = {};
+		this.label();
+		chime();
 	},
 	stop() {
 		this.timers.forEach(clearTimeout);
 		this.timers = [];
 		this.demo = false;
+		if (this.fin > 0) {
+			this.fin = 0;
+			this.si = 0;
+		}
 	},
 	listen() {
 		this.stop();
 		this.si = 0;
 		this.demo = true;
-		const beat = 420, R = this.R(), keys = R.w.concat(R.b);
+		const beat = 420;
 		let t = 300;
 		this.S().forEach(([m, b], i) => {
 			this.timers.push(setTimeout(() => {
-				const k = keys.find(q => q[2] === m);
+				const k = this.keys().find(q => q.m === m);
 				if (!k || S.mode !== piano) return;
-				const r = this.rect(k[1]);
-				pianoTone(m);
-				this.on[k[1]] = Math.min(0.3, b * beat / 1000);
-				this.N.push({ x: r.x + r.w / 2, y: r.y - 20, hue: (m - 60) * 30 % 360, e: pick(['♪', '♫']), t: 0, dx: rnd(-40, 40) });
+				this.sound(k, Math.min(0.3, b * beat / 1000));
 				this.si = i + 1;
 			}, t));
 			t += b * beat;
@@ -2003,133 +2317,168 @@ const piano = {
 			this.si = 0;
 		}, t + 400));
 	},
-	R() {
-		return PROWS[this.row];
-	},
-	label() {
-		$('#row').textContent = this.R().other;
-	},
-	toggle() {
-		this.stop();
-		this.si = 0;
-		this.row = this.row === 'mid' ? 'low' : 'mid';
-		try {
-			localStorage.setItem('lh-piano-row', this.row);
-		} catch (err) {}
-		this.on = {};
-		this.label();
-		chime();
-	},
 	geo() {
-		const n = this.R().w.length, kw = Math.min(W * 0.88 / n, 124), kh = Math.min(kw * 3.2, H * 0.46);
-		return { kw, kh, x0: W / 2 - n * kw / 2, y0: H * 0.42, bw: kw * 0.62, bh: kh * 0.6 };
+		const n = this.R().w.length, kw = Math.min(W * 0.88 / n, 124);
+		const y0 = this.adv ? H * 0.56 : H * 0.5, kh = Math.min(kw * 3.3, H - y0 - 90);
+		return { kw, kh, x0: W / 2 - n * kw / 2, y0, bw: kw * 0.62, bh: kh * 0.6 };
 	},
-	rect(code) {
-		const g = this.geo(), R = this.R(), wi = R.w.findIndex(k => k[1] === code);
-		if (wi >= 0) return { x: g.x0 + wi * g.kw, y: g.y0, w: g.kw, h: g.kh, m: R.w[wi][2] };
-		const b = R.b.find(k => k[1] === code);
-		if (b) return { x: g.x0 + b[3] * g.kw - g.bw / 2, y: g.y0, w: g.bw, h: g.bh, m: b[2] };
-		return null;
+	rect(k) {
+		const g = this.geo();
+		return k.black
+			? { x: g.x0 + k.i * g.kw - g.bw / 2, y: g.y0, w: g.bw, h: g.bh }
+			: { x: g.x0 + k.i * g.kw, y: g.y0, w: g.kw, h: g.kh };
 	},
 	want() {
-		if (this.demo) return '';
-		const n = this.S()[this.si], R = this.R();
-		const k = n && R.w.concat(R.b).find(q => q[2] === n[0]);
-		return k ? k[1] : '';
-	},
-	play(code) {
-		const r = this.rect(code);
-		if (!r) return false;
-		pianoTone(r.m);
-		this.on[code] = 0.3;
-		this.N.push({ x: r.x + r.w / 2, y: r.y - 20, hue: (r.m - 60) * 30 % 360, e: pick(['♪', '♫']), t: 0, dx: rnd(-40, 40) });
-		if (this.demo) this.stop(), this.si = 0;
+		if (this.demo || this.fin > 0) return null;
 		const n = this.S()[this.si];
-		if (n && r.m === n[0]) {
+		return n ? this.keys().find(q => q.m === n[0]) || null : null;
+	},
+	sound(k, hold) {
+		const r = this.rect(k);
+		pianoTone(k.m);
+		this.on[k.code] = hold || 0.3;
+		this.N.push({ x: r.x + r.w / 2, y: r.y - 20, hue: (k.m - 55) * 30 % 360, e: pick(['♪', '♫']), t: 0, dx: rnd(-40, 40) });
+	},
+	play(k) {
+		if (!k) return;
+		if (this.demo) {
+			this.stop();
+			this.si = 0;
+		}
+		this.sound(k);
+		if (this.fin > 0) return;
+		const n = this.S()[this.si];
+		if (n && k.m === n[0]) {
 			this.si++;
+			if (this.tip) burst(this.tip[0], this.tip[1], 3, rnd(0, 360));
 			if (this.si >= this.S().length) {
-				this.si = 0;
+				this.fin = 4.5;
 				S.score++;
-				setTimeout(bigWin, 600);
+				setTimeout(() => {
+					fanfare();
+					shower(120);
+					say('¡Bravo!');
+				}, 300);
 			}
 		}
-		return true;
 	},
 	key(e) {
-		if (!e.repeat) this.play(e.code);
+		if (!e.repeat) this.play(this.keys().find(k => k.code === e.code));
 	},
 	down(x, y) {
-		const R = this.R();
-		const hit = code => {
-			const r = this.rect(code);
+		const ks = this.keys(), hit = k => {
+			const r = this.rect(k);
 			return x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
 		};
-		const b = R.b.find(k => hit(k[1])) || R.w.find(k => hit(k[1]));
-		if (b) this.play(b[1]);
+		this.play(ks.find(k => k.black && hit(k)) || ks.find(k => !k.black && hit(k)));
 	},
 	update(dt) {
 		for (const k in this.on) this.on[k] = Math.max(0, this.on[k] - dt);
 		for (const n of this.N) n.t += dt;
 		this.N = this.N.filter(n => n.t < 2);
+		this.cl = lerp(this.cl, this.target(), Math.min(1, dt * 5));
+		if (this.fin > 0) {
+			this.fin -= dt;
+			if (this.fin <= 0) {
+				this.fin = 0;
+				this.si = 0;
+			}
+		}
+	},
+	/* a bouncing arrow inside the gold key, so the next key is easy to see */
+	arrow(ctx, r, dark) {
+		const s = Math.min(r.w * 0.5, 40), x = r.x + r.w / 2, y = r.y + s * 0.8 + Math.abs(Math.sin(S.t * 5)) * s * 0.5;
+		ctx.save();
+		ctx.lineCap = 'round';
+		ctx.lineJoin = 'round';
+		ctx.lineWidth = s * 0.28;
+		ctx.strokeStyle = dark ? '#7a3d00' : '#fff6c2';
+		ctx.beginPath();
+		ctx.moveTo(x - s * 0.55, y);
+		ctx.lineTo(x, y + s * 0.5);
+		ctx.lineTo(x + s * 0.55, y);
+		ctx.stroke();
+		ctx.restore();
 	},
 	draw(ctx) {
-		const g = this.geo(), R = this.R(), want = this.want(), pulse = 0.5 + 0.5 * Math.sin(S.t * 5);
-		/* small map of the real keyboard: the piano row is lit, the next song key is gold */
-		const u = W * 0.95 / 14.5, lit = {};
-		R.w.concat(R.b).forEach(k => { lit[k[1]] = true; });
-		const mk = kbLayout(0, { w: W * 0.95, top: 92, rh: Math.min(u * 0.34, H * 0.034) });
-		const pressed = Object.keys(this.on).find(c => this.on[c] > 0);
-		drawKeyboard(ctx, mk, want, pressed ? { code: pressed, t: this.on[pressed] } : null, false, 0, { dim: true, lit });
+		const g = this.geo(), ks = this.keys(), tk = this.want(), pulse = 0.5 + 0.5 * Math.sin(S.t * 5);
+		const nW = this.R().w.length;
+		if (this.adv) {
+			const u = W * 0.95 / 14.5, lit = {};
+			ks.forEach(k => { lit[k.code] = true; });
+			const mk = kbLayout(0, { w: W * 0.95, top: 92, rh: Math.min(u * 0.34, H * 0.034) });
+			const pressed = Object.keys(this.on).find(c => this.on[c] > 0);
+			drawKeyboard(ctx, mk, tk ? tk.code : '', pressed ? { code: pressed, t: this.on[pressed] } : null, false, 0, { dim: true, lit });
+		}
 		ctx.fillStyle = '#1a1030';
 		ctx.beginPath();
-		ctx.roundRect(g.x0 - 24, g.y0 - 40, R.w.length * g.kw + 48, g.kh + 64, 26);
+		ctx.roundRect(g.x0 - 24, g.y0 - 40, nW * g.kw + 48, g.kh + 64, 26);
 		ctx.fill();
 		ctx.strokeStyle = 'rgba(255,255,255,.12)';
 		ctx.lineWidth = 2;
 		ctx.stroke();
 		ctx.fillStyle = '#c0304a';
-		ctx.fillRect(g.x0, g.y0 - 8, R.w.length * g.kw, 8);
+		ctx.fillRect(g.x0, g.y0 - 8, nW * g.kw, 8);
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
-		R.w.forEach((k, i) => {
-			const r = this.rect(k[1]), on = this.on[k[1]] > 0, hue = i * 33 % 360, isW = k[1] === want;
+		ks.filter(k => !k.black).forEach(k => {
+			const r = this.rect(k), on = this.on[k.code] > 0, hue = k.i * 33 % 360, isT = !!tk && tk.code === k.code;
 			const dy = on ? 4 : 0;
 			ctx.beginPath();
 			ctx.roundRect(r.x + 2, r.y + dy, r.w - 4, r.h - dy, [0, 0, 12, 12]);
-			ctx.fillStyle = on ? `hsl(${hue},100%,75%)` : isW ? `hsl(48,100%,${72 + pulse * 12}%)` : '#fbf8ff';
-			if (isW) {
-				ctx.shadowColor = '#ffc400';
-				ctx.shadowBlur = 20 + pulse * 20;
+			ctx.fillStyle = on ? `hsl(${hue},100%,75%)` : isT ? `hsl(45,100%,${58 + pulse * 12}%)` : '#fbf8ff';
+			if (isT) {
+				ctx.shadowColor = '#ffb000';
+				ctx.shadowBlur = 30 + pulse * 30;
 			}
 			ctx.fill();
 			ctx.shadowBlur = 0;
+			if (isT && !on) this.arrow(ctx, this.adv ? { x: r.x + r.w * 0.27, y: r.y + g.bh - 6, w: r.w * 0.46 } : r, true);
 			ctx.fillStyle = `hsl(${hue},90%,62%)`;
 			ctx.beginPath();
 			ctx.roundRect(r.x + 12, r.y + r.h - 24, r.w - 24, 10, 5);
 			ctx.fill();
-			ctx.font = `800 ${g.kw * 0.36}px ${FONT}`;
+			ctx.font = `800 ${g.kw * 0.4}px ${FONT}`;
 			ctx.fillStyle = '#2a1a40';
-			ctx.fillText(k[0], r.x + r.w / 2, r.y + r.h - 60);
+			ctx.fillText(k.lab, r.x + r.w / 2, r.y + r.h - (this.adv ? 50 : 62));
 		});
-		R.b.forEach(k => {
-			const r = this.rect(k[1]), on = this.on[k[1]] > 0;
+		ks.filter(k => k.black).forEach(k => {
+			const r = this.rect(k), on = this.on[k.code] > 0, isT = !!tk && tk.code === k.code;
 			ctx.beginPath();
 			ctx.roundRect(r.x, r.y, r.w, r.h, [0, 0, 8, 8]);
-			const gg = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
-			gg.addColorStop(0, on ? '#8a6cff' : '#2b2440');
-			gg.addColorStop(1, on ? '#5b3fd6' : '#0d0a18');
-			ctx.fillStyle = gg;
+			if (isT) {
+				ctx.fillStyle = `hsl(45,100%,${55 + pulse * 12}%)`;
+				ctx.shadowColor = '#ffb000';
+				ctx.shadowBlur = 30 + pulse * 30;
+			} else {
+				const gg = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+				gg.addColorStop(0, on ? '#8a6cff' : '#2b2440');
+				gg.addColorStop(1, on ? '#5b3fd6' : '#0d0a18');
+				ctx.fillStyle = gg;
+			}
 			ctx.fill();
+			ctx.shadowBlur = 0;
+			if (isT) this.arrow(ctx, r, true);
 			ctx.font = `700 ${g.kw * 0.24}px ${FONT}`;
-			ctx.fillStyle = 'rgba(255,255,255,.8)';
-			ctx.fillText(k[0], r.x + r.w / 2, r.y + r.h - 22);
+			ctx.fillStyle = isT ? '#3a1d00' : 'rgba(255,255,255,.8)';
+			ctx.fillText(k.lab, r.x + r.w / 2, r.y + r.h - 22);
 		});
 		const n = this.S().length, dg = Math.min(28, W * 0.9 / n), sx0 = W / 2 - (n - 1) * dg / 2, sy = g.y0 - 62;
+		/* the picture the song paints */
+		const top = this.adv ? 252 : 92, bh = Math.max(60, sy - 22 - top), bw = bh * 1.6, bx0 = W / 2 - bw / 2;
+		ctx.fillStyle = 'rgba(255,255,255,.04)';
+		ctx.beginPath();
+		ctx.roundRect(bx0 - 16, top - 8, bw + 32, bh + 16, 24);
+		ctx.fill();
+		this.tip = drawArt(ctx, SONGS[this.song].d, bx0, top, bw, bh, this.cl, 14);
+		if (this.tip && this.cl < this.target() - 0.5) emojiAt(ctx, '🖌️', this.tip[0] + 16, this.tip[1] - 16, 34);
 		ctx.font = `800 24px ${FONT}, ${EMOJI}`;
 		ctx.fillStyle = 'rgba(255,255,255,.85)';
-		ctx.textAlign = 'center';
+		ctx.textAlign = 'right';
 		ctx.textBaseline = 'middle';
-		ctx.fillText(SONGS[this.song].e + ' ' + SONGS[this.song].name + (this.demo ? ' · escucha…' : ''), W / 2, sy - 32);
+		ctx.fillText(SONGS[this.song].e + ' ' + SONGS[this.song].name, bx0 - 36, top + bh / 2);
+		if (this.demo) ctx.fillText('escucha… 👂', bx0 - 36, top + bh / 2 + 34);
+		ctx.textAlign = 'center';
 		for (let i = 0; i < n; i++) {
 			ctx.beginPath();
 			ctx.arc(sx0 + i * dg, sy, Math.min(dg * 0.32, 8) + (i === this.si ? 1 + pulse * 3 : 0), 0, TAU);
@@ -2140,11 +2489,25 @@ const piano = {
 			ctx.globalAlpha = clamp(2 - nn.t, 0, 1);
 			ctx.fillStyle = `hsl(${nn.hue},100%,70%)`;
 			ctx.font = `800 ${44 + nn.t * 12}px ${FONT}`;
-			ctx.textAlign = 'center';
-			ctx.textBaseline = 'middle';
 			ctx.fillText(nn.e, nn.x + nn.dx * nn.t + Math.sin(nn.t * 5) * 10, nn.y - nn.t * 130);
 		}
 		ctx.globalAlpha = 1;
+		/* song done: the finished picture grows big in the middle */
+		if (this.fin > 0) {
+			const t = 4.5 - this.fin, a = clamp(Math.min(t * 3, this.fin * 2.5), 0, 1);
+			const sc = easeBack(clamp(t / 0.7, 0, 1)), fh = H * 0.62 * sc, fw = fh * 1.6;
+			ctx.save();
+			ctx.globalAlpha = a;
+			ctx.fillStyle = 'rgba(12,6,34,.85)';
+			ctx.fillRect(0, 0, W, H);
+			drawArt(ctx, SONGS[this.song].d, W / 2 - fw / 2, H * 0.45 - fh / 2, fw, fh, 1e9, 26);
+			ctx.font = `900 ${H * 0.065}px ${FONT}, ${EMOJI}`;
+			ctx.fillStyle = '#fff';
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			ctx.fillText('¡Bravo! ' + SONGS[this.song].e, W / 2, H * 0.87);
+			ctx.restore();
+		}
 	}
 };
 
@@ -2493,13 +2856,14 @@ function home() {
 	humStop();
 	if ('speechSynthesis' in window) speechSynthesis.cancel();
 	document.body.classList.remove('play', 'piano');
-	$('#hint').textContent = 'Haz clic en un juego';
+	$('#hint').textContent = 'Haz clic en un juego · ⛶ = modo juego (para salir: mantén Esc)';
 }
 
 document.querySelectorAll('.card').forEach((c, i) => {
 	c.addEventListener('mouseenter', () => bell(scaleNote(5 + i), 0, 0.4, 0.1));
-	c.addEventListener('click', e => {
-		burst(e.clientX, e.clientY, 20);
+	c.dataset.i = i;
+	c.addEventListener('click', () => {
+		burst(S.ptr.x, S.ptr.y, 20);
 		open(c.dataset.mode);
 	});
 });
@@ -2507,6 +2871,7 @@ document.querySelectorAll('.card').forEach((c, i) => {
 $('#home').addEventListener('click', home);
 $('#row').addEventListener('click', () => piano.toggle());
 $('#play').addEventListener('click', () => piano.listen());
+$('#mode').addEventListener('click', () => piano.toggleAdv());
 SONGS.forEach((sg, i) => {
 	const b = document.createElement('button');
 	b.className = 'song';
@@ -2522,22 +2887,79 @@ $('#snd').addEventListener('click', () => {
 	if (S.muted && 'speechSynthesis' in window) speechSynthesis.cancel();
 });
 
-$('#fs').addEventListener('click', () => {
-	const d = document, el = d.documentElement;
+/* ---------- game lock: full screen + locked pointer + hold Esc to exit ----------
+   The pointer is locked inside the page (Pointer Lock), so it cannot reach the
+   top edge (Chrome's exit bar, menu bar), the Dock or hot corners. In Chrome,
+   Keyboard Lock makes Esc a "press and hold" key to leave full screen. */
+const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const isLocked = () => !!document.pointerLockElement;
+
+function lockPointer() {
+	const el = document.documentElement;
+	if (!isFs() || isLocked() || !el.requestPointerLock) return;
 	try {
-		const r = (d.fullscreenElement || d.webkitFullscreenElement)
-			? (d.exitFullscreen || d.webkitExitFullscreen).call(d)
-			: (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+		const r = el.requestPointerLock();
+		if (r && r.catch) r.catch(() => {});
+	} catch (err) {}
+}
+
+function onFs() {
+	document.body.classList.toggle('fs', isFs());
+	if (isFs()) {
+		try {
+			if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {});
+		} catch (err) {}
+		lockPointer();
+	} else {
+		try {
+			if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
+		} catch (err) {}
+		if (isLocked() && document.exitPointerLock) document.exitPointerLock();
+	}
+}
+document.addEventListener('fullscreenchange', onFs);
+document.addEventListener('webkitfullscreenchange', onFs);
+
+$('#fs').addEventListener('click', () => {
+	const el = document.documentElement;
+	if (isFs()) return;
+	try {
+		const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
 		if (r && r.catch) r.catch(() => {});
 	} catch (err) {}
 });
 
 /* ---------- input ---------- */
 
+/* with the pointer locked, we move our own pointer and do hover and click ourselves */
+let hovEl = null;
+
+function underPtr() {
+	const el = document.elementFromPoint(S.ptr.x, S.ptr.y);
+	return el ? el.closest('button') : null;
+}
+
+function hover() {
+	const b = isLocked() ? underPtr() : null;
+	if (b === hovEl) return;
+	if (hovEl) hovEl.classList.remove('hov');
+	hovEl = b;
+	if (b) {
+		b.classList.add('hov');
+		if (b.classList.contains('card')) bell(scaleNote(5 + +b.dataset.i), 0, 0.4, 0.1);
+	}
+}
+
 addEventListener('pointermove', e => {
 	const p = S.ptr;
-	p.x = e.clientX;
-	p.y = e.clientY;
+	if (isLocked()) {
+		p.x = clamp(p.x + e.movementX, 0, W - 1);
+		p.y = clamp(p.y + e.movementY, 0, H - 1);
+		hover();
+	} else {
+		p.x = e.clientX;
+		p.y = e.clientY;
+	}
 	p.in = true;
 	S.trail.push({ x: p.x, y: p.y, t: S.t });
 	if (S.mode && S.mode.move) S.mode.move(p.x, p.y);
@@ -2547,13 +2969,20 @@ addEventListener('pointerdown', e => {
 	audio();
 	const p = S.ptr;
 	p.down = true;
-	p.x = e.clientX;
-	p.y = e.clientY;
+	if (!isLocked()) {
+		p.x = e.clientX;
+		p.y = e.clientY;
+	}
+	lockPointer();
 	ring(p.x, p.y, 190);
 	if (S.mode && S.mode.down) S.mode.down(p.x, p.y);
 });
 
-const up = () => {
+const up = e => {
+	if (isLocked() && e && e.type === 'pointerup') {
+		const b = underPtr();
+		if (b) b.click();
+	}
 	S.ptr.down = false;
 	if (S.mode && S.mode.up) S.mode.up();
 };

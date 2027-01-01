@@ -8,7 +8,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Manitas">
 <title>Manitas — juegos de trackpad y teclado para niños</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
+<meta name="theme-color" content="#170845">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root { --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -70,6 +73,8 @@ h1 {
 .card i { font-style: normal; font-size: 1.45vh; opacity: .7; text-transform: uppercase; letter-spacing: .16em; }
 
 #hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+/* installed on iPad/iPhone, the status bar is on top of the page: keep the buttons below it */
+#hud > button, #hud #songs { margin-top: env(safe-area-inset-top, 0px); }
 #hud button {
 	pointer-events: auto; position: absolute; top: 18px;
 	width: 64px; height: 64px; border-radius: 50%; border: 0; font-size: 28px;
@@ -132,6 +137,7 @@ body.fs #hud #fs, body.nofs #hud #fs { display: none; }
 #hint {
 	position: fixed; bottom: 1.6vh; left: 50%; transform: translateX(-50%); z-index: 2;
 	font-size: 2vh; opacity: .5; pointer-events: none; white-space: nowrap;
+	margin-bottom: env(safe-area-inset-bottom, 0px);
 }
 </style>
 </head>
@@ -3276,6 +3282,10 @@ function frame(now) {
 	requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* installable app (PWA): the service worker keeps the games working offline */
+if ('serviceWorker' in navigator)
+	navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>

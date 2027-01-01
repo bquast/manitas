@@ -39,6 +39,19 @@ Add `?words=` to the address to use your own words in Spell a Word, for example:
 1. Push this folder to a repo on branch `master`.
 2. Go to **Settings → Pages**. Set **Source** to *Deploy from a branch*, branch `master`, folder `/ (root)`.
 
+## Install as an app (PWA)
+
+The site is an installable web app. After the first visit it also works offline.
+
+- **iPad / iPhone:** open the site in Safari, tap Share (□↑), then **Add to Home Screen**. Keep **Open as Web App** on. Manitas then opens full screen from its own icon. To lock the iPad to it, use Guided Access (Settings > Accessibility > Guided Access, then triple-click the top button).
+- **Mac, Safari:** File > **Add to Dock**.
+- **Mac, Chrome:** click the install icon at the right of the address bar (or ⋮ > Cast, save and share > **Install page as app**).
+- **Android, Chrome:** ⋮ > **Add to Home screen** > Install.
+
+Files for this: `manifest.webmanifest`, `sw.js` (offline cache), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`. A service worker needs https, so install from GitHub Pages (or localhost), not from a file.
+
+After you push a new version, the installed app gets it at the next start when it is online. If you add a file, add it to `FILES` in `sw.js` and change `V`.
+
 ## Tips for parents
 
 - Click ⛶ for game mode: full screen, and the pointer is locked inside the page, so it cannot reach the top edge (Chrome's exit bar, menu bar), the Dock or hot corners. In Chrome you must **press and hold Esc** to leave full screen. The ⛶ button hides in game mode. (Cmd+Q and Cmd+W still work. The page cannot block them.)
